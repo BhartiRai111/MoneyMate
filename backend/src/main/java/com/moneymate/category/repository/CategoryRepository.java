@@ -11,6 +11,8 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
 
     Optional<Category> findByIdAndUserId(Long id, Long userId);
 
+    List<Category> findByUserIdAndSystemTrue(Long userId);
+
     List<Category> findByUserIdAndIdIn(Long userId, java.util.Collection<Long> ids);
 
     boolean existsByUserIdAndTypeAndNameIgnoreCase(Long userId, String type, String name);

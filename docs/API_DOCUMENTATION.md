@@ -99,13 +99,13 @@ List item:
 | Method | Endpoint  | Purpose |
 | ------ | --------- | ------- |
 | GET    | `/`       | Active currencies (public) |
-| GET    | `/rates`  | Latest rate per currency with `fetchedAt` |
+| GET    | `/rates`  | Latest fresh rate per currency (`rateToInr`) with `fetchedAt` (login required) |
 
 ### Dashboard – `/api/dashboard`
 
 | Method | Endpoint                         | Purpose |
 | ------ | -------------------------------- | ------- |
-| GET    | `/summary?month=&year=`          | Income, expense, balance, saved this month, savings rate |
+| GET    | `/summary?month=&year=`          | `{income, expense, saved, balance, savingsRate}` in base currency. Savings categories are excluded from income/expense; `saved` = Savings minus Savings Withdrawal; `balance = income - expense - saved`; `savingsRate = (income - expense) / income × 100` (null when no income). Month defaults to the current one |
 | GET    | `/trends?months=6`               | Monthly income vs expense |
 | GET    | `/category-breakdown?month=&year=` | Expense by category |
 | GET    | `/recent?limit=5`                | Recent transactions |

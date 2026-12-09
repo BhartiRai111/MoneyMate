@@ -57,3 +57,7 @@ app:
   mail:
     enabled: ${MAIL_ENABLED:false}       # false = OTP is printed in the console (development only)
     from: ${MAIL_FROM:no-reply@moneymate.local}
+  rates:
+    url: ${RATES_URL:https://open.er-api.com/v6/latest/INR}   # free provider, no key; answers "units of currency per 1 INR"
+    refresh-interval: PT6H
+    freshness: 24h

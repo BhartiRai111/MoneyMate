@@ -110,6 +110,12 @@ public class CategoryService {
                 .collect(Collectors.toMap(Category::getId, Function.identity()));
     }
 
+    /** Ids of the user's Savings / Savings Withdrawal categories, which are left out of income and spending analysis. */
+    @Transactional(readOnly = true)
+    public List<Long> systemCategoryIds(Long userId) {
+        return categoryRepository.findByUserIdAndSystemTrue(userId).stream().map(Category::getId).toList();
+    }
+
     private Category loadEditable(Long userId, Long id) {
         Category category = categoryRepository.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> ApiException.notFound("CATEGORY_NOT_FOUND", "Category not found."));

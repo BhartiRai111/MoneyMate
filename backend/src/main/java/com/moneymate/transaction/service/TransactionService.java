@@ -5,6 +5,9 @@ import com.moneymate.category.service.CategoryService;
 import com.moneymate.common.exception.ApiException;
 import com.moneymate.common.response.PageResponse;
 import com.moneymate.currency.repository.CurrencyRepository;
+import com.moneymate.transaction.dto.CategoryTotalRow;
+import com.moneymate.transaction.dto.MonthlyTotalRow;
+import com.moneymate.transaction.dto.TotalRow;
 import com.moneymate.transaction.dto.TransactionRequest;
 import com.moneymate.transaction.dto.TransactionResponse;
 import com.moneymate.transaction.entity.Transaction;
@@ -68,6 +71,37 @@ public class TransactionService {
         Map<Long, Category> categories = categoryService.findByIds(userId,
                 result.getContent().stream().map(Transaction::getCategoryId).collect(java.util.stream.Collectors.toSet()));
         return PageResponse.from(result, t -> TransactionResponse.from(t, categories.get(t.getCategoryId())));
+    }
+
+    @Transactional(readOnly = true)
+    public List<TransactionResponse> recent(Long userId, int limit) {
+        List<Transaction> items = transactionRepository.findByUserIdOrderByTransactionDateDescIdDesc(
+                userId, PageRequest.of(0, Math.min(Math.max(limit, 1), 50)));
+        Map<Long, Category> categories = categoryService.findByIds(userId,
+                items.stream().map(Transaction::getCategoryId).collect(java.util.stream.Collectors.toSet()));
+        return items.stream().map(t -> TransactionResponse.from(t, categories.get(t.getCategoryId()))).toList();
+    }
+
+    // ---- totals for the dashboard / reports. Savings categories are passed in `excluded` and kept out of the analysis.
+
+    @Transactional(readOnly = true)
+    public List<TotalRow> totalsExcluding(Long userId, LocalDate from, LocalDate to, List<Long> excluded) {
+        return transactionRepository.totalsExcluding(userId, from, to, excluded);
+    }
+
+    @Transactional(readOnly = true)
+    public List<TotalRow> totalsOnly(Long userId, LocalDate from, LocalDate to, List<Long> included) {
+        return transactionRepository.totalsOnly(userId, from, to, included);
+    }
+
+    @Transactional(readOnly = true)
+    public List<CategoryTotalRow> categoryTotals(Long userId, String type, LocalDate from, LocalDate to, List<Long> excluded) {
+        return transactionRepository.categoryTotals(userId, type, from, to, excluded);
+    }
+
+    @Transactional(readOnly = true)
+    public List<MonthlyTotalRow> monthlyTotals(Long userId, LocalDate from, LocalDate to, List<Long> excluded) {
+        return transactionRepository.monthlyTotals(userId, from, to, excluded);
     }
 
     @Transactional(readOnly = true)

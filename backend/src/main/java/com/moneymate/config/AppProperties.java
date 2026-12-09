@@ -5,7 +5,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /** Typed view of the "app.*" section in application.yml. */
 @ConfigurationProperties(prefix = "app")
-public record AppProperties(Jwt jwt, Cookie cookie, Otp otp, Cors cors, Mail mail) {
+public record AppProperties(Jwt jwt, Cookie cookie, Otp otp, Cors cors, Mail mail, Rates rates) {
 
     public record Jwt(String secret, Duration accessTtl, Duration refreshTtl) {}
 
@@ -16,4 +16,7 @@ public record AppProperties(Jwt jwt, Cookie cookie, Otp otp, Cors cors, Mail mai
     public record Cors(String allowedOrigin) {}
 
     public record Mail(boolean enabled, String from) {}
+
+    /** Live exchange-rate provider; a stored rate older than `freshness` is refreshed before use. */
+    public record Rates(String url, Duration freshness) {}
 }

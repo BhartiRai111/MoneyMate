@@ -1,44 +1,133 @@
 import { ArrowDownCircle, ArrowUpCircle, PiggyBank, Wallet } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import Spinner from '@/components/common/Spinner'
+import { Alert } from '@/components/ui/alert'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
 import { useAuth } from '@/context/AuthContext'
 import StatCard from '@/features/dashboard/StatCard'
+import { dashboardService } from '@/services/dashboardService'
+import { getErrorMessage } from '@/utils/errors'
+import { formatMoney, monthLabel } from '@/utils/format'
 
-// Layout only. Real numbers and charts arrive in Phase 6 (they need transactions first).
+const FALLBACK_COLORS = ['#6366f1', '#f59e0b', '#10b981', '#ef4444', '#06b6d4', '#8b5cf6', '#ec4899', '#84cc16']
+
+const currentMonth = () => new Date().toLocaleDateString('en-CA').slice(0, 7) // yyyy-mm
+
 export default function Dashboard() {
   const { user } = useAuth()
   const firstName = user?.fullName?.split(' ')[0]
+  const [period, setPeriod] = useState(currentMonth())
+  const [data, setData] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let active = true
+    const [year, month] = period.split('-').map(Number)
+    setLoading(true)
+    setError('')
+    Promise.all([
+      dashboardService.summary({ month, year }),
+      dashboardService.trends(6),
+      dashboardService.categoryBreakdown({ month, year }),
+      dashboardService.recent(5),
+    ])
+      .then(([summary, trends, breakdown, recent]) => {
+        if (active) setData({ summary, trends, breakdown, recent })
+      })
+      .catch((err) => {
+        if (active) setError(getErrorMessage(err))
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [period])
+
+  const base = data?.summary.baseCurrency ?? user?.baseCurrency
+  const money = (value) => (data ? formatMoney(value, base) : '—')
+  const summary = data?.summary
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Hi{firstName ? `, ${firstName}` : ''} 👋</h1>
-        <p className="text-sm text-muted-foreground">Your money at a glance. Amounts are shown in {user?.baseCurrency}.</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold">Hi{firstName ? `, ${firstName}` : ''} 👋</h1>
+          <p className="text-sm text-muted-foreground">Your money at a glance. Amounts are shown in {base} (approx., at current rates).</p>
+        </div>
+        <Input aria-label="Month" type="month" className="w-44" value={period} onChange={(e) => e.target.value && setPeriod(e.target.value)} />
       </div>
 
+      {error && <Alert variant="destructive">{error}</Alert>}
+      {loading && !data && <Spinner />}
+
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Income" icon={ArrowUpCircle} tone="income" />
-        <StatCard label="Expenses" icon={ArrowDownCircle} tone="expense" />
-        <StatCard label="Balance" icon={Wallet} />
-        <StatCard label="Savings rate" icon={PiggyBank} />
+        <StatCard label="Income" icon={ArrowUpCircle} tone="income" value={summary ? money(summary.income) : '—'} />
+        <StatCard label="Expenses" icon={ArrowDownCircle} tone="expense" value={summary ? money(summary.expense) : '—'} />
+        <StatCard label="Balance" icon={Wallet} value={summary ? money(summary.balance) : '—'} />
+        <StatCard
+          label="Savings rate"
+          icon={PiggyBank}
+          value={summary ? (summary.savingsRate == null ? '—' : `${summary.savingsRate}%`) : '—'}
+        />
       </div>
+      {summary && Number(summary.saved) !== 0 && (
+        <p className="text-sm text-muted-foreground">Moved to savings goals this month: {money(summary.saved)}</p>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>Income vs expenses</CardTitle>
-            <CardDescription>Monthly chart – Phase 6</CardDescription>
+            <CardDescription>Last 6 months</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex h-48 items-center justify-center rounded-md border border-dashed text-sm text-muted-foreground">Chart placeholder</div>
+            {data && (
+              <div className="h-56">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={data.trends.map((t) => ({ name: monthLabel(t.year, t.month), Income: Number(t.income), Expenses: Number(t.expense) }))}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                    <XAxis dataKey="name" tickLine={false} axisLine={false} fontSize={12} />
+                    <YAxis tickLine={false} axisLine={false} fontSize={12} width={56} />
+                    <Tooltip formatter={(v) => formatMoney(v, base)} />
+                    <Legend />
+                    <Bar dataKey="Income" fill="var(--income)" radius={[3, 3, 0, 0]} />
+                    <Bar dataKey="Expenses" fill="var(--expense)" radius={[3, 3, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            )}
           </CardContent>
         </Card>
+
         <Card>
           <CardHeader>
             <CardTitle>Spending by category</CardTitle>
-            <CardDescription>Breakdown – Phase 6</CardDescription>
+            <CardDescription>Selected month</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex h-48 items-center justify-center rounded-md border border-dashed text-sm text-muted-foreground">Chart placeholder</div>
+            {data && data.breakdown.length === 0 && (
+              <div className="flex h-56 items-center justify-center text-sm text-muted-foreground">No expenses this month</div>
+            )}
+            {data && data.breakdown.length > 0 && (
+              <div className="h-56">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie data={data.breakdown.map((c) => ({ name: c.name, value: Number(c.amount) }))} dataKey="value" nameKey="name" innerRadius={45} outerRadius={80}>
+                      {data.breakdown.map((c, i) => (
+                        <Cell key={c.categoryId} fill={c.color || FALLBACK_COLORS[i % FALLBACK_COLORS.length]} />
+                      ))}
+                    </Pie>
+                    <Tooltip formatter={(v) => formatMoney(v, base)} />
+                    <Legend />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -46,10 +135,26 @@ export default function Dashboard() {
       <Card>
         <CardHeader>
           <CardTitle>Recent transactions</CardTitle>
-          <CardDescription>Your latest activity will appear here – Phase 5</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex h-24 items-center justify-center rounded-md border border-dashed text-sm text-muted-foreground">No transactions yet</div>
+          {data && data.recent.length === 0 && <p className="text-sm text-muted-foreground">No transactions yet.</p>}
+          {data && data.recent.length > 0 && (
+            <ul className="divide-y rounded-md border">
+              {data.recent.map((t) => (
+                <li key={t.id} className="flex items-center justify-between gap-3 px-3 py-2">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">{t.description || t.category.name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {t.transactionDate} · {t.category.name}
+                    </p>
+                  </div>
+                  <span className={t.type === 'INCOME' ? 'text-income' : 'text-expense'}>
+                    {t.type === 'INCOME' ? '+' : '-'} {formatMoney(t.amount, t.currencyCode)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
         </CardContent>
       </Card>
     </div>
