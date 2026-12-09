@@ -1,11 +1,13 @@
+import { useEffect, useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import {
-  LayoutDashboard, ArrowLeftRight, Tags, PiggyBank, Repeat, BarChart3, Settings, LogOut, Wallet,
+  Bell, LayoutDashboard, ArrowLeftRight, Tags, PiggyBank, Repeat, BarChart3, Settings, LogOut, Wallet,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/context/AuthContext'
 import { ROUTES } from '@/constants/routes'
 import { cn } from '@/lib/utils'
+import { notificationService } from '@/services/notificationService'
 import ThemeToggle from './ThemeToggle'
 
 const NAV = [
@@ -26,6 +28,15 @@ const linkClass = ({ isActive }) =>
 
 export default function AppLayout() {
   const { user, signOut } = useAuth()
+  const [unread, setUnread] = useState(0)
+
+  // Bell badge: check on load and then every minute. Failing quietly is fine, the badge is only a hint.
+  useEffect(() => {
+    const check = () => notificationService.unreadCount().then(setUnread).catch(() => {})
+    check()
+    const timer = setInterval(check, 60000)
+    return () => clearInterval(timer)
+  }, [])
 
   return (
     <div className="min-h-screen md:grid md:grid-cols-[16rem_1fr]">
@@ -52,6 +63,17 @@ export default function AppLayout() {
               <NavLink to={ROUTES.SETTINGS} title="Settings">
                 <Settings className="size-4" />
                 <span className="sr-only">Settings</span>
+              </NavLink>
+            </Button>
+            <Button asChild variant="ghost" size="icon" className="relative">
+              <NavLink to={ROUTES.NOTIFICATIONS} title="Notifications">
+                <Bell className="size-4" />
+                {unread > 0 && (
+                  <span className="absolute right-1 top-1 flex min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] leading-4 text-white">
+                    {unread > 9 ? '9+' : unread}
+                  </span>
+                )}
+                <span className="sr-only">Notifications</span>
               </NavLink>
             </Button>
             <ThemeToggle />

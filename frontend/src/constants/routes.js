@@ -8,6 +8,7 @@ export const ROUTES = {
   CATEGORIES: '/categories',
   BUDGETS: '/budgets',
   RECURRING: '/recurring',
+  NOTIFICATIONS: '/notifications',
   REPORTS: '/reports',
   SETTINGS: '/settings',
 }

@@ -11,6 +11,7 @@ import com.moneymate.transaction.dto.TotalRow;
 import com.moneymate.transaction.dto.TransactionRequest;
 import com.moneymate.transaction.dto.TransactionResponse;
 import com.moneymate.transaction.entity.Transaction;
+import com.moneymate.transaction.event.ExpenseChangedEvent;
 import com.moneymate.transaction.repository.TransactionRepository;
 import jakarta.persistence.criteria.Predicate;
 import java.time.LocalDate;
@@ -19,6 +20,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -35,12 +37,14 @@ public class TransactionService {
     private final TransactionRepository transactionRepository;
     private final CategoryService categoryService;
     private final CurrencyRepository currencyRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     public TransactionService(TransactionRepository transactionRepository, CategoryService categoryService,
-                              CurrencyRepository currencyRepository) {
+                              CurrencyRepository currencyRepository, ApplicationEventPublisher eventPublisher) {
         this.transactionRepository = transactionRepository;
         this.categoryService = categoryService;
         this.currencyRepository = currencyRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     /** Every filter is optional. The user id filter is always applied, so nobody can read another user's data. */
@@ -116,7 +120,9 @@ public class TransactionService {
         Transaction t = new Transaction();
         t.setUserId(userId);
         apply(t, request);
-        return TransactionResponse.from(transactionRepository.save(t), category);
+        Transaction saved = transactionRepository.save(t);
+        announceExpense(saved);
+        return TransactionResponse.from(saved, category);
     }
 
     @Transactional
@@ -124,6 +130,7 @@ public class TransactionService {
         Transaction t = load(userId, id);
         Category category = checkRequest(userId, request, t);
         apply(t, request);
+        announceExpense(t);
         return TransactionResponse.from(t, category);
     }
 
@@ -152,6 +159,12 @@ public class TransactionService {
             throw ApiException.badRequest("SYSTEM_CATEGORY", "Savings categories can only be used through savings goals.");
         }
         return category;
+    }
+
+    private void announceExpense(Transaction t) {
+        if ("EXPENSE".equals(t.getType())) {
+            eventPublisher.publishEvent(new ExpenseChangedEvent(t.getUserId(), t.getTransactionDate()));
+        }
     }
 
     private static void apply(Transaction t, TransactionRequest request) {
