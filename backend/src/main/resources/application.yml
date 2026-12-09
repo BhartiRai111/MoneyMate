@@ -1,0 +1,59 @@
+spring:
+  application:
+    name: moneymate-backend
+
+  # Reads values from the project-root .env file when the app is started from backend/.
+  # (Docker Compose reads the same file.) Missing file is fine – environment variables also work.
+  config:
+    import: "optional:file:../.env[.properties]"
+
+  datasource:
+    url: jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/${POSTGRES_DB:moneymate}
+    username: ${POSTGRES_USER:moneymate}
+    password: ${POSTGRES_PASSWORD}
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate        # schema is owned by Flyway, Hibernate only checks it
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:}      # required, at least 32 characters (see .env.example)
+    access-ttl: 15m
+    refresh-ttl: 7d
+  cookie:
+    secure: ${COOKIE_SECURE:false}       # must be true in production (HTTPS)
+    same-site: ${COOKIE_SAME_SITE:Lax}   # None needs secure=true (cross-site deployment)
+  otp:
+    ttl: 5m
+    resend-cooldown: 60s
+    max-attempts: 5
+  cors:
+    allowed-origin: ${CORS_ALLOWED_ORIGIN:http://localhost:5173}
+  mail:
+    enabled: ${MAIL_ENABLED:false}       # false = OTP is printed in the console (development only)
+    from: ${MAIL_FROM:no-reply@moneymate.local}

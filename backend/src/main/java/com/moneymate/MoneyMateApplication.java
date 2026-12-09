@@ -1,0 +1,14 @@
+package com.moneymate;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
+
+@SpringBootApplication
+@ConfigurationPropertiesScan
+public class MoneyMateApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(MoneyMateApplication.class, args);
+    }
+}
