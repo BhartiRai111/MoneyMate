@@ -4,6 +4,7 @@ import com.moneymate.auth.dto.LoginRequest;
 import com.moneymate.auth.dto.RegisterRequest;
 import com.moneymate.auth.dto.ResetPasswordRequest;
 import com.moneymate.auth.entity.EmailVerification;
+import com.moneymate.category.service.CategoryService;
 import com.moneymate.common.exception.ApiException;
 import com.moneymate.user.entity.User;
 import com.moneymate.user.repository.UserRepository;
@@ -31,17 +32,20 @@ public class AuthService {
     private final OtpService otpService;
     private final RefreshTokenService refreshTokenService;
     private final EmailService emailService;
+    private final CategoryService categoryService;
 
     /** Used for unknown emails so a missing account takes as long to answer as a wrong password. */
     private final String dummyHash;
 
     public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, OtpService otpService,
-                       RefreshTokenService refreshTokenService, EmailService emailService) {
+                       RefreshTokenService refreshTokenService, EmailService emailService,
+                       CategoryService categoryService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.otpService = otpService;
         this.refreshTokenService = refreshTokenService;
         this.emailService = emailService;
+        this.categoryService = categoryService;
         this.dummyHash = passwordEncoder.encode("moneymate-dummy-password");
     }
 
@@ -70,6 +74,7 @@ public class AuthService {
         }
         otpService.verify(user, EmailVerification.REGISTRATION, otp);
         user.setEmailVerified(true);
+        categoryService.createDefaults(user.getId());
     }
 
     /** Silent for unknown or already verified emails, so the endpoint does not reveal which emails exist. */
