@@ -118,7 +118,7 @@ List item:
 | GET    | `/yearly?year=`                | Month-by-month totals |
 | GET    | `/categories?from=&to=&type=`  | Category-wise totals |
 | GET    | `/tags?from=&to=`              | Tag-wise totals (Phase 2) |
-| GET    | `/export?from=&to=`            | CSV download |
+| GET    | `/export?from=&to=`            | CSV download of transactions in their original currency (max 5 years). Text cells starting with `= + - @` get a leading `'` so Excel never runs them as formulas |
 
 ### Notifications – `/api/notifications`
 

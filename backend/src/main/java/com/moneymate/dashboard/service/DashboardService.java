@@ -90,7 +90,13 @@ public class DashboardService {
     public List<TrendPoint> trends(Long userId, int months) {
         int count = Math.min(Math.max(months, 1), 24);
         YearMonth last = YearMonth.now();
-        YearMonth first = last.minusMonths(count - 1L);
+        return monthlyTrend(userId, last.minusMonths(count - 1L), last);
+    }
+
+    /** Income vs expense for every month from `first` to `last`, oldest first (months without data show zero). */
+    @Transactional(readOnly = true)
+    public List<TrendPoint> monthlyTrend(Long userId, YearMonth first, YearMonth last) {
+        int count = (int) java.time.temporal.ChronoUnit.MONTHS.between(first, last) + 1;
         String base = userService.getMe(userId).baseCurrency();
         List<Long> savingsIds = categoryService.systemCategoryIds(userId);
 
@@ -117,10 +123,16 @@ public class DashboardService {
     @Transactional(readOnly = true)
     public List<CategoryBreakdownItem> categoryBreakdown(Long userId, Integer month, Integer year) {
         YearMonth ym = resolve(month, year);
+        return breakdown(userId, "EXPENSE", ym.atDay(1), ym.atEndOfMonth());
+    }
+
+    /** Total per category (INCOME or EXPENSE) between two dates, biggest first. Savings categories are left out. */
+    @Transactional(readOnly = true)
+    public List<CategoryBreakdownItem> breakdown(Long userId, String type, LocalDate from, LocalDate to) {
         String base = userService.getMe(userId).baseCurrency();
         List<Long> savingsIds = categoryService.systemCategoryIds(userId);
 
-        List<CategoryTotalRow> rows = transactionService.categoryTotals(userId, "EXPENSE", ym.atDay(1), ym.atEndOfMonth(), savingsIds);
+        List<CategoryTotalRow> rows = transactionService.categoryTotals(userId, type, from, to, savingsIds);
         Map<String, BigDecimal> rates = rates(base, rows.stream().map(CategoryTotalRow::currencyCode).toList());
 
         Map<Long, BigDecimal> byCategory = new TreeMap<>();
@@ -146,6 +158,12 @@ public class DashboardService {
     @Transactional(readOnly = true)
     public List<TransactionResponse> recent(Long userId, int limit) {
         return transactionService.recent(userId, limit);
+    }
+
+    /** The user's base currency code, for reports that show it next to their figures. */
+    @Transactional(readOnly = true)
+    public String baseCurrency(Long userId) {
+        return userService.getMe(userId).baseCurrency();
     }
 
     private YearMonth resolve(Integer month, Integer year) {

@@ -86,6 +86,15 @@ public class TransactionService {
         return items.stream().map(t -> TransactionResponse.from(t, categories.get(t.getCategoryId()))).toList();
     }
 
+    /** Every transaction between two dates, oldest first, for the CSV export. */
+    @Transactional(readOnly = true)
+    public List<TransactionResponse> listForExport(Long userId, LocalDate from, LocalDate to) {
+        List<Transaction> items = transactionRepository.findByUserIdAndTransactionDateBetweenOrderByTransactionDateAscIdAsc(userId, from, to);
+        Map<Long, Category> categories = categoryService.findByIds(userId,
+                items.stream().map(Transaction::getCategoryId).collect(java.util.stream.Collectors.toSet()));
+        return items.stream().map(t -> TransactionResponse.from(t, categories.get(t.getCategoryId()))).toList();
+    }
+
     // ---- totals for the dashboard / reports. Savings categories are passed in `excluded` and kept out of the analysis.
 
     @Transactional(readOnly = true)

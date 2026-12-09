@@ -20,6 +20,8 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long>,
 
     boolean existsByRecurringRuleIdAndTransactionDate(Long recurringRuleId, LocalDate transactionDate);
 
+    List<Transaction> findByUserIdAndTransactionDateBetweenOrderByTransactionDateAscIdAsc(Long userId, LocalDate from, LocalDate to);
+
     List<Transaction> findByUserIdOrderByTransactionDateDescIdDesc(Long userId, Pageable pageable);
 
     /** Income and expense totals per currency. `categoryIds` are the categories to leave out (or only include, see below). */
