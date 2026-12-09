@@ -9,6 +9,8 @@ export const ROUTES = {
   BUDGETS: '/budgets',
   RECURRING: '/recurring',
   NOTIFICATIONS: '/notifications',
+  GOALS: '/goals',
+  TAGS: '/tags',
   REPORTS: '/reports',
   SETTINGS: '/settings',
 }

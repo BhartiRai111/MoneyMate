@@ -1,6 +1,7 @@
 package com.moneymate.report.controller;
 
 import com.moneymate.dashboard.dto.CategoryBreakdownItem;
+import com.moneymate.dashboard.dto.TagBreakdownItem;
 import com.moneymate.report.dto.MonthlyReport;
 import com.moneymate.report.dto.YearlyReport;
 import com.moneymate.report.service.ReportService;
@@ -46,6 +47,13 @@ public class ReportController {
                                                   @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
                                                   @RequestParam(required = false) String type) {
         return reportService.categories(userId(jwt), from, to, type);
+    }
+
+    @GetMapping("/tags")
+    public List<TagBreakdownItem> tags(@AuthenticationPrincipal Jwt jwt,
+                                       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+                                       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return reportService.tags(userId(jwt), from, to);
     }
 
     @GetMapping("/export")

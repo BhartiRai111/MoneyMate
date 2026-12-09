@@ -6,13 +6,14 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import TransactionForm from '@/features/transactions/TransactionForm'
 import { categoryService } from '@/services/categoryService'
+import { tagService } from '@/services/tagService'
 import { transactionService } from '@/services/transactionService'
 import { getErrorMessage } from '@/utils/errors'
 
 const PAGE_SIZE = 20
 const selectClass =
   'flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
-const emptyFilters = { type: '', categoryId: '', from: '', to: '', search: '' }
+const emptyFilters = { type: '', categoryId: '', tagId: '', from: '', to: '', search: '' }
 
 const formatAmount = (t) =>
   `${t.type === 'INCOME' ? '+' : '-'} ${Number(t.amount).toLocaleString(undefined, { maximumFractionDigits: 4 })} ${t.currencyCode}`
@@ -22,12 +23,14 @@ export default function Transactions() {
   const [page, setPage] = useState(0)
   const [data, setData] = useState({ items: [], totalItems: 0, totalPages: 0 })
   const [categories, setCategories] = useState([])
+  const [tags, setTags] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [editor, setEditor] = useState(null) // null = closed, {} = new, transaction = edit
 
   useEffect(() => {
     categoryService.list({ includeArchived: true }).then(setCategories).catch(() => {})
+    tagService.list().then(setTags).catch(() => {})
   }, [])
 
   const load = useCallback(async () => {
@@ -94,7 +97,7 @@ export default function Transactions() {
 
       <Card>
         <CardContent className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
             <select aria-label="Type" className={selectClass} value={filters.type} onChange={(e) => {
               setPage(0)
               setFilters((f) => ({ ...f, type: e.target.value, categoryId: '' }))
@@ -108,6 +111,14 @@ export default function Transactions() {
               {visibleCategories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
+                </option>
+              ))}
+            </select>
+            <select aria-label="Tag" className={selectClass} value={filters.tagId} onChange={setFilter('tagId')}>
+              <option value="">All tags</option>
+              {tags.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
                 </option>
               ))}
             </select>
@@ -130,13 +141,17 @@ export default function Transactions() {
                     <p className="truncate text-sm font-medium">{t.description || t.category.name}</p>
                     <p className="text-xs text-muted-foreground">
                       {t.transactionDate} · {t.category.name}
+                      {t.goalId && ' · savings goal'}
+                      {t.tags.map((tag) => ` · #${tag.name}`)}
                     </p>
                   </div>
                   <div className="flex items-center gap-3">
                     <span className={t.type === 'INCOME' ? 'text-income' : 'text-expense'}>{formatAmount(t)}</span>
-                    <Button size="sm" variant="outline" onClick={() => setEditor(t)}>
-                      Edit
-                    </Button>
+                    {!t.goalId && (
+                      <Button size="sm" variant="outline" onClick={() => setEditor(t)}>
+                        Edit
+                      </Button>
+                    )}
                     <Button size="sm" variant="outline" onClick={() => handleDelete(t)}>
                       Delete
                     </Button>

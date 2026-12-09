@@ -36,6 +36,8 @@ public class TransactionController {
     public PageResponse<TransactionResponse> list(@AuthenticationPrincipal Jwt jwt,
                                                   @RequestParam(required = false) String type,
                                                   @RequestParam(required = false) Long categoryId,
+                                                  @RequestParam(required = false) Long tagId,
+                                                  @RequestParam(required = false) Long goalId,
                                                   @RequestParam(required = false) String currency,
                                                   @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
                                                   @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
@@ -44,7 +46,7 @@ public class TransactionController {
                                                   @RequestParam(defaultValue = "20") int size,
                                                   @RequestParam(defaultValue = "transactionDate") String sortField,
                                                   @RequestParam(defaultValue = "desc") String sortDirection) {
-        return transactionService.list(userId(jwt), type, categoryId, currency, from, to, search, page, size, sortField, sortDirection);
+        return transactionService.list(userId(jwt), type, categoryId, tagId, goalId, currency, from, to, search, page, size, sortField, sortDirection);
     }
 
     @GetMapping("/{id}")

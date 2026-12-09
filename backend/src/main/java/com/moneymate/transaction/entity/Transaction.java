@@ -50,6 +50,9 @@ public class Transaction {
     @Column(name = "recurring_rule_id")
     private Long recurringRuleId;
 
+    @Column(name = "goal_id")
+    private Long goalId;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -85,6 +88,8 @@ public class Transaction {
     public void setTransactionDate(LocalDate transactionDate) { this.transactionDate = transactionDate; }
     public String getSource() { return source; }
     public void setSource(String source) { this.source = source; }
+    public Long getGoalId() { return goalId; }
+    public void setGoalId(Long goalId) { this.goalId = goalId; }
     public Long getRecurringRuleId() { return recurringRuleId; }
     public void setRecurringRuleId(Long recurringRuleId) { this.recurringRuleId = recurringRuleId; }
 }

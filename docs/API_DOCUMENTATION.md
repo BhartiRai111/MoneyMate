@@ -57,9 +57,9 @@ Locked response:
 
 | Method | Endpoint  | Purpose |
 | ------ | --------- | ------- |
-| GET    | `/`       | Filters: `type, categoryId, currency, from, to, search, page (0-based), size (max 100), sortField (transactionDate\|amount), sortDirection`. Tag, goal and source filters arrive with those features. Returns `{items, page, size, totalItems, totalPages}` |
+| GET    | `/`       | Filters: `type, categoryId, tagId, goalId, currency, from, to, search, page (0-based), size (max 100), sortField (transactionDate\|amount), sortDirection`. Returns `{items, page, size, totalItems, totalPages}` |
 | GET    | `/{id}`   | One transaction |
-| POST   | `/`       | Create `{type, categoryId, currencyCode, amount, transactionDate, description, tagIds?, goalId?}` |
+| POST   | `/`       | Create `{type, categoryId, currencyCode, amount, transactionDate, description?, tagIds?}`. Savings categories are refused here; money moves in and out of a goal only through `/api/goals` |
 | PUT    | `/{id}`   | Update |
 | DELETE | `/{id}`   | Delete |
 
@@ -67,8 +67,8 @@ List item:
 ```json
 { "id": 1, "type": "EXPENSE", "amount": "50.0000", "currencyCode": "USD",
   "amountInBase": "4250.00", "baseCurrency": "INR",
-  "category": {"id": 3, "name": "Food"}, "tags": [{"id": 2, "name": "goa-trip"}],
-  "goal": null, "source": "MANUAL", "attachmentCount": 0,
+  "category": {"id": 3, "name": "Food"}, "tags": [{"id": 2, "name": "goa-trip", "color": "#6366f1"}],
+  "goalId": null, "source": "MANUAL", "attachmentCount": 0,
   "transactionDate": "2026-12-08", "description": "Lunch" }
 ```
 
@@ -117,7 +117,7 @@ List item:
 | GET    | `/monthly?month=&year=`        | Monthly report |
 | GET    | `/yearly?year=`                | Month-by-month totals |
 | GET    | `/categories?from=&to=&type=`  | Category-wise totals |
-| GET    | `/tags?from=&to=`              | Tag-wise totals (Phase 2) |
+| GET    | `/tags?from=&to=`              | Expense per tag in base currency; a transaction with several tags counts under each |
 | GET    | `/export?from=&to=`            | CSV download of transactions in their original currency (max 5 years). Text cells starting with `= + - @` get a leading `'` so Excel never runs them as formulas |
 
 ### Notifications – `/api/notifications`
@@ -151,6 +151,7 @@ List item:
 | POST   | `/{id}/deposit`      | `{amount, transactionDate, description?}` → creates Savings expense |
 | POST   | `/{id}/withdraw`     | `{amount, transactionDate, description?}` → creates Savings Withdrawal income |
 | PATCH  | `/{id}/archive`      | Archive |
+| PATCH  | `/{id}/restore`      | Back to ACTIVE (or COMPLETED when the target is reached) |
 | DELETE | `/{id}`              | Delete only if no transactions |
 
 ### Banks and statement import

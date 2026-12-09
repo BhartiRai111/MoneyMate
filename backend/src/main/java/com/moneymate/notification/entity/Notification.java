@@ -17,6 +17,7 @@ public class Notification {
     public static final String BUDGET_EXCEEDED = "BUDGET_EXCEEDED";
     public static final String BILL_REMINDER = "BILL_REMINDER";
     public static final String RECURRING_ADDED = "RECURRING_ADDED";
+    public static final String GOAL_COMPLETED = "GOAL_COMPLETED";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

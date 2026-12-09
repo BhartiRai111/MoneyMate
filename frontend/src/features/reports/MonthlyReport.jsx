@@ -13,6 +13,7 @@ const currentMonth = () => new Date().toLocaleDateString('en-CA').slice(0, 7) //
 export default function MonthlyReport() {
   const [period, setPeriod] = useState(currentMonth())
   const [report, setReport] = useState(null)
+  const [tagTotals, setTagTotals] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -21,6 +22,9 @@ export default function MonthlyReport() {
     const [year, month] = period.split('-').map(Number)
     setLoading(true)
     setError('')
+    const from = `${period}-01`
+    const to = new Date(year, month, 0).toLocaleDateString('en-CA') // last day of the month
+    reportService.tags(from, to).then((data) => active && setTagTotals(data)).catch(() => {})
     reportService
       .monthly({ month, year })
       .then((data) => active && setReport(data))
@@ -57,6 +61,22 @@ export default function MonthlyReport() {
             <CategoryTable title="Expenses by category" items={report.expenseByCategory} currency={s.baseCurrency} />
             <CategoryTable title="Income by category" items={report.incomeByCategory} currency={s.baseCurrency} />
           </div>
+          {tagTotals.length > 0 && (
+            <div>
+              <h3 className="mb-2 text-sm font-semibold">Expenses by tag</h3>
+              <ul className="divide-y rounded-md border">
+                {tagTotals.map((t) => (
+                  <li key={t.tagId} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
+                    <span className="flex items-center gap-2">
+                      <span className="h-3 w-3 rounded-full" style={{ backgroundColor: t.color || '#9ca3af' }} />#{t.name}
+                    </span>
+                    <span>{money(t.amount)}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-1 text-xs text-muted-foreground">A transaction with several tags counts under each of them.</p>
+            </div>
+          )}
         </>
       )}
     </div>

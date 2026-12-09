@@ -1,7 +1,9 @@
 package com.moneymate.transaction.repository;
 
 import com.moneymate.transaction.dto.CategoryTotalRow;
+import com.moneymate.transaction.dto.GoalTotalRow;
 import com.moneymate.transaction.dto.MonthlyTotalRow;
+import com.moneymate.transaction.dto.TagTotalRow;
 import com.moneymate.transaction.dto.TotalRow;
 import com.moneymate.transaction.entity.Transaction;
 import java.time.LocalDate;
@@ -19,6 +21,30 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long>,
     Optional<Transaction> findByIdAndUserId(Long id, Long userId);
 
     boolean existsByRecurringRuleIdAndTransactionDate(Long recurringRuleId, LocalDate transactionDate);
+
+    long countByUserIdAndGoalId(Long userId, Long goalId);
+
+    List<Transaction> findByUserIdAndGoalIdOrderByTransactionDateDescIdDesc(Long userId, Long goalId, Pageable pageable);
+
+    /** Money put into (EXPENSE) and taken out of (INCOME) each goal. */
+    @Query("""
+            select new com.moneymate.transaction.dto.GoalTotalRow(t.goalId, t.type, sum(t.amount))
+            from Transaction t
+            where t.userId = :userId and t.goalId in :goalIds
+            group by t.goalId, t.type
+            """)
+    List<GoalTotalRow> goalTotals(@Param("userId") Long userId, @Param("goalIds") Collection<Long> goalIds);
+
+    /** Expense per tag and currency. A transaction with two tags counts once for each of them. */
+    @Query(value = """
+            select l.tag_id as tagId, t.currency_code as currencyCode, sum(t.amount) as total
+            from transactions t join transaction_tags l on l.transaction_id = t.id
+            where t.user_id = :userId and t.type = 'EXPENSE' and t.transaction_date between :from and :to
+              and t.category_id not in (:categoryIds)
+            group by l.tag_id, t.currency_code
+            """, nativeQuery = true)
+    List<TagTotalRow> tagTotals(@Param("userId") Long userId, @Param("from") LocalDate from, @Param("to") LocalDate to,
+                                @Param("categoryIds") Collection<Long> categoryIds);
 
     List<Transaction> findByUserIdAndTransactionDateBetweenOrderByTransactionDateAscIdAsc(Long userId, LocalDate from, LocalDate to);
 

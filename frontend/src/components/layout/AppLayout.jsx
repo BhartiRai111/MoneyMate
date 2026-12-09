@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import {
-  Bell, LayoutDashboard, ArrowLeftRight, Tags, PiggyBank, Repeat, BarChart3, Settings, LogOut, Wallet,
+  Bell, Target, Hash, LayoutDashboard, ArrowLeftRight, Tags, PiggyBank, Repeat, BarChart3, Settings, LogOut, Wallet,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/context/AuthContext'
@@ -16,6 +16,8 @@ const NAV = [
   { to: ROUTES.CATEGORIES, label: 'Categories', icon: Tags },
   { to: ROUTES.BUDGETS, label: 'Budgets', icon: PiggyBank },
   { to: ROUTES.RECURRING, label: 'Recurring', icon: Repeat },
+  { to: ROUTES.GOALS, label: 'Goals', icon: Target },
+  { to: ROUTES.TAGS, label: 'Tags', icon: Hash },
   { to: ROUTES.REPORTS, label: 'Reports', icon: BarChart3 },
   { to: ROUTES.SETTINGS, label: 'Settings', icon: Settings },
 ]

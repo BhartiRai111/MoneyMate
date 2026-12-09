@@ -2,7 +2,7 @@
 
 A full-stack personal finance management application with JWT authentication, email OTP verification, multi-currency transactions, budgeting and financial analytics.
 
-> Status: **MVP complete (Phases 1-8): setup, UI shell, authentication, categories, transactions, dashboard with live rates, budgets, notifications, recurring transactions, reports and CSV export.** Next: Phase 2 features (tags, savings goals, bank statement import).
+> Status: **MVP complete (Phases 1-8). Phase 2 in progress: tags and savings goals done, bank statement import next.**
 
 ## Features (planned)
 

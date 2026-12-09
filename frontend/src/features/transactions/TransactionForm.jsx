@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input'
 import { useAuth } from '@/context/AuthContext'
 import { categoryService } from '@/services/categoryService'
 import { currencyService } from '@/services/currencyService'
+import { tagService } from '@/services/tagService'
 import { transactionService } from '@/services/transactionService'
 import { getErrorMessage, getFieldErrors } from '@/utils/errors'
 
@@ -26,15 +27,18 @@ export default function TransactionForm({ transaction, onSaved, onCancel }) {
     amount: transaction?.amount ?? '',
     transactionDate: transaction?.transactionDate ?? today(),
     description: transaction?.description ?? '',
+    tagIds: transaction?.tags.map((t) => t.id) ?? [],
   })
   const [categories, setCategories] = useState([])
   const [currencies, setCurrencies] = useState([])
+  const [tags, setTags] = useState([])
   const [errors, setErrors] = useState({})
   const [message, setMessage] = useState('')
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
     currencyService.list().then(setCurrencies).catch(() => {})
+    tagService.list().then(setTags).catch(() => {})
   }, [])
 
   useEffect(() => {
@@ -42,6 +46,9 @@ export default function TransactionForm({ transaction, onSaved, onCancel }) {
   }, [form.type])
 
   const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }))
+
+  const toggleTag = (id) =>
+    setForm((f) => ({ ...f, tagIds: f.tagIds.includes(id) ? f.tagIds.filter((t) => t !== id) : [...f.tagIds, id] }))
 
   // Categories belong to one type, so changing the type clears the chosen category.
   const changeType = (e) => setForm((f) => ({ ...f, type: e.target.value, categoryId: '' }))
@@ -114,6 +121,18 @@ export default function TransactionForm({ transaction, onSaved, onCancel }) {
       <FormField id="txDescription" label="Description" error={errors.description}>
         <Input id="txDescription" value={form.description} onChange={set('description')} maxLength={500} />
       </FormField>
+
+      {tags.length > 0 && (
+        <FormField id="txTags" label="Tags" error={errors.tagIds}>
+          <div className="flex flex-wrap gap-2">
+            {tags.map((t) => (
+              <Button key={t.id} type="button" size="sm" variant={form.tagIds.includes(t.id) ? 'default' : 'outline'} onClick={() => toggleTag(t.id)}>
+                {t.name}
+              </Button>
+            ))}
+          </div>
+        </FormField>
+      )}
 
       <div className="flex gap-2">
         <Button type="submit" disabled={saving}>

@@ -116,6 +116,14 @@ public class CategoryService {
         return categoryRepository.findByUserIdAndSystemTrue(userId).stream().map(Category::getId).toList();
     }
 
+    /** The Savings (EXPENSE) or Savings Withdrawal (INCOME) category of the user, used for goal deposits and withdrawals. */
+    @Transactional(readOnly = true)
+    public Long systemCategoryId(Long userId, String type) {
+        return categoryRepository.findByUserIdAndSystemTrueAndType(userId, type)
+                .orElseThrow(() -> ApiException.badRequest("SYSTEM_CATEGORY_MISSING", "Savings categories are missing for this account."))
+                .getId();
+    }
+
     private Category loadEditable(Long userId, Long id) {
         Category category = categoryRepository.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> ApiException.notFound("CATEGORY_NOT_FOUND", "Category not found."));

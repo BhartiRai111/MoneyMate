@@ -5,8 +5,12 @@ import com.moneymate.category.service.CategoryService;
 import com.moneymate.common.exception.ApiException;
 import com.moneymate.common.response.PageResponse;
 import com.moneymate.currency.repository.CurrencyRepository;
+import com.moneymate.tag.entity.Tag;
+import com.moneymate.tag.service.TagService;
 import com.moneymate.transaction.dto.CategoryTotalRow;
+import com.moneymate.transaction.dto.GoalTotalRow;
 import com.moneymate.transaction.dto.MonthlyTotalRow;
+import com.moneymate.transaction.dto.TagTotalRow;
 import com.moneymate.transaction.dto.TotalRow;
 import com.moneymate.transaction.dto.TransactionRequest;
 import com.moneymate.transaction.dto.TransactionResponse;
@@ -15,11 +19,14 @@ import com.moneymate.transaction.event.ExpenseChangedEvent;
 import com.moneymate.transaction.repository.TransactionRepository;
 import jakarta.persistence.criteria.Predicate;
 import java.time.LocalDate;
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -37,26 +44,32 @@ public class TransactionService {
     private final TransactionRepository transactionRepository;
     private final CategoryService categoryService;
     private final CurrencyRepository currencyRepository;
+    private final TagService tagService;
     private final ApplicationEventPublisher eventPublisher;
 
     public TransactionService(TransactionRepository transactionRepository, CategoryService categoryService,
-                              CurrencyRepository currencyRepository, ApplicationEventPublisher eventPublisher) {
+                              CurrencyRepository currencyRepository, TagService tagService,
+                              ApplicationEventPublisher eventPublisher) {
         this.transactionRepository = transactionRepository;
         this.categoryService = categoryService;
         this.currencyRepository = currencyRepository;
+        this.tagService = tagService;
         this.eventPublisher = eventPublisher;
     }
 
     /** Every filter is optional. The user id filter is always applied, so nobody can read another user's data. */
     @Transactional(readOnly = true)
-    public PageResponse<TransactionResponse> list(Long userId, String type, Long categoryId, String currency,
+    public PageResponse<TransactionResponse> list(Long userId, String type, Long categoryId, Long tagId, Long goalId, String currency,
                                                   LocalDate from, LocalDate to, String search,
                                                   int page, int size, String sortField, String sortDirection) {
+        List<Long> taggedIds = tagId == null ? null : tagService.transactionIdsWithTag(userId, tagId);
         Specification<Transaction> spec = (root, query, cb) -> {
             List<Predicate> p = new ArrayList<>();
             p.add(cb.equal(root.get("userId"), userId));
             if (type != null && !type.isBlank()) p.add(cb.equal(root.get("type"), type));
             if (categoryId != null) p.add(cb.equal(root.get("categoryId"), categoryId));
+            if (goalId != null) p.add(cb.equal(root.get("goalId"), goalId));
+            if (taggedIds != null) p.add(taggedIds.isEmpty() ? cb.disjunction() : root.get("id").in(taggedIds));
             if (currency != null && !currency.isBlank()) p.add(cb.equal(root.get("currencyCode"), currency));
             if (from != null) p.add(cb.greaterThanOrEqualTo(root.get("transactionDate"), from));
             if (to != null) p.add(cb.lessThanOrEqualTo(root.get("transactionDate"), to));
@@ -72,27 +85,20 @@ public class TransactionService {
         Page<Transaction> result = transactionRepository.findAll(spec,
                 PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), MAX_PAGE_SIZE), sort));
 
-        Map<Long, Category> categories = categoryService.findByIds(userId,
-                result.getContent().stream().map(Transaction::getCategoryId).collect(java.util.stream.Collectors.toSet()));
-        return PageResponse.from(result, t -> TransactionResponse.from(t, categories.get(t.getCategoryId())));
+        List<TransactionResponse> items = respond(userId, result.getContent());
+        return new PageResponse<>(items, result.getNumber(), result.getSize(), result.getTotalElements(), result.getTotalPages());
     }
 
     @Transactional(readOnly = true)
     public List<TransactionResponse> recent(Long userId, int limit) {
-        List<Transaction> items = transactionRepository.findByUserIdOrderByTransactionDateDescIdDesc(
-                userId, PageRequest.of(0, Math.min(Math.max(limit, 1), 50)));
-        Map<Long, Category> categories = categoryService.findByIds(userId,
-                items.stream().map(Transaction::getCategoryId).collect(java.util.stream.Collectors.toSet()));
-        return items.stream().map(t -> TransactionResponse.from(t, categories.get(t.getCategoryId()))).toList();
+        return respond(userId, transactionRepository.findByUserIdOrderByTransactionDateDescIdDesc(
+                userId, PageRequest.of(0, Math.min(Math.max(limit, 1), 50))));
     }
 
     /** Every transaction between two dates, oldest first, for the CSV export. */
     @Transactional(readOnly = true)
     public List<TransactionResponse> listForExport(Long userId, LocalDate from, LocalDate to) {
-        List<Transaction> items = transactionRepository.findByUserIdAndTransactionDateBetweenOrderByTransactionDateAscIdAsc(userId, from, to);
-        Map<Long, Category> categories = categoryService.findByIds(userId,
-                items.stream().map(Transaction::getCategoryId).collect(java.util.stream.Collectors.toSet()));
-        return items.stream().map(t -> TransactionResponse.from(t, categories.get(t.getCategoryId()))).toList();
+        return respond(userId, transactionRepository.findByUserIdAndTransactionDateBetweenOrderByTransactionDateAscIdAsc(userId, from, to));
     }
 
     // ---- totals for the dashboard / reports. Savings categories are passed in `excluded` and kept out of the analysis.
@@ -118,29 +124,77 @@ public class TransactionService {
     }
 
     @Transactional(readOnly = true)
+    public List<TagTotalRow> tagTotals(Long userId, LocalDate from, LocalDate to, List<Long> excluded) {
+        // A native query cannot take an empty list, so a category id that never exists stands in for "nothing excluded".
+        return transactionRepository.tagTotals(userId, from, to, excluded.isEmpty() ? List.of(-1L) : excluded);
+    }
+
+    // ---- savings goals (the goal module decides the rules; this module stores the transactions) ----
+
+    @Transactional(readOnly = true)
+    public List<GoalTotalRow> goalTotals(Long userId, Collection<Long> goalIds) {
+        return goalIds.isEmpty() ? List.of() : transactionRepository.goalTotals(userId, goalIds);
+    }
+
+    @Transactional(readOnly = true)
+    public long countForGoal(Long userId, Long goalId) {
+        return transactionRepository.countByUserIdAndGoalId(userId, goalId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<TransactionResponse> listForGoal(Long userId, Long goalId, int limit) {
+        return respond(userId, transactionRepository.findByUserIdAndGoalIdOrderByTransactionDateDescIdDesc(
+                userId, goalId, PageRequest.of(0, Math.min(Math.max(limit, 1), 100))));
+    }
+
+    /** Money into (EXPENSE, Savings category) or out of (INCOME, Savings Withdrawal category) a goal. Not part of any budget. */
+    @Transactional
+    public void createForGoal(Long userId, Long goalId, String type, Long categoryId, String currencyCode,
+                              BigDecimal amount, LocalDate date, String description) {
+        Transaction t = new Transaction();
+        t.setUserId(userId);
+        t.setType(type);
+        t.setCategoryId(categoryId);
+        t.setCurrencyCode(currencyCode);
+        t.setAmount(amount);
+        t.setTransactionDate(date);
+        t.setDescription(description);
+        t.setGoalId(goalId);
+        transactionRepository.save(t);
+    }
+
+    @Transactional(readOnly = true)
     public TransactionResponse get(Long userId, Long id) {
-        Transaction t = load(userId, id);
-        return TransactionResponse.from(t, categoryService.findByIds(userId, Set.of(t.getCategoryId())).get(t.getCategoryId()));
+        return respond(userId, List.of(load(userId, id))).get(0);
     }
 
     @Transactional
     public TransactionResponse create(Long userId, TransactionRequest request) {
-        Category category = checkRequest(userId, request, null);
+        checkRequest(userId, request, null);
         Transaction t = new Transaction();
         t.setUserId(userId);
         apply(t, request);
         Transaction saved = transactionRepository.save(t);
+        if (request.tagIds() != null) {
+            tagService.setTags(saved.getId(), request.tagIds());
+        }
         announceExpense(saved);
-        return TransactionResponse.from(saved, category);
+        return respond(userId, List.of(saved)).get(0);
     }
 
     @Transactional
     public TransactionResponse update(Long userId, Long id, TransactionRequest request) {
         Transaction t = load(userId, id);
-        Category category = checkRequest(userId, request, t);
+        if (t.getGoalId() != null) {
+            throw ApiException.badRequest("GOAL_TRANSACTION", "Money moved to a savings goal can only be changed through the goal.");
+        }
+        checkRequest(userId, request, t);
         apply(t, request);
+        if (request.tagIds() != null) {
+            tagService.setTags(t.getId(), request.tagIds());
+        }
         announceExpense(t);
-        return TransactionResponse.from(t, category);
+        return respond(userId, List.of(t)).get(0);
     }
 
     /**
@@ -149,7 +203,7 @@ public class TransactionService {
      */
     @Transactional
     public boolean createFromRule(Long userId, Long ruleId, String type, Long categoryId, String currencyCode,
-                                  java.math.BigDecimal amount, LocalDate date, String description) {
+                                  BigDecimal amount, LocalDate date, String description) {
         if (transactionRepository.existsByRecurringRuleIdAndTransactionDate(ruleId, date)) {
             return false;
         }
@@ -177,6 +231,9 @@ public class TransactionService {
      * category can still be edited. Savings categories are only for goals, so they are refused here.
      */
     private Category checkRequest(Long userId, TransactionRequest request, Transaction existing) {
+        if (request.tagIds() != null) {
+            tagService.requireOwned(userId, request.tagIds());
+        }
         if (!currencyRepository.existsByCodeAndActiveTrue(request.currencyCode())) {
             throw ApiException.badRequest("INVALID_CURRENCY", "This currency is not supported.");
         }
@@ -208,6 +265,16 @@ public class TransactionService {
         t.setTransactionDate(request.transactionDate());
         String description = request.description() == null ? null : request.description().trim();
         t.setDescription(description == null || description.isEmpty() ? null : description);
+    }
+
+    /** Adds the category and tags to a batch of transactions with one query for each, not one per row. */
+    private List<TransactionResponse> respond(Long userId, List<Transaction> items) {
+        Map<Long, Category> categories = categoryService.findByIds(userId,
+                items.stream().map(Transaction::getCategoryId).collect(Collectors.toSet()));
+        Map<Long, List<Tag>> tags = tagService.tagsOf(userId, items.stream().map(Transaction::getId).toList());
+        return items.stream()
+                .map(t -> TransactionResponse.from(t, categories.get(t.getCategoryId()), tags.getOrDefault(t.getId(), List.of())))
+                .toList();
     }
 
     private Transaction load(Long userId, Long id) {

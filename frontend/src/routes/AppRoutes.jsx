@@ -14,6 +14,8 @@ import Budgets from '@/pages/Budgets'
 import Recurring from '@/pages/Recurring'
 import Reports from '@/pages/Reports'
 import Notifications from '@/pages/Notifications'
+import Goals from '@/pages/Goals'
+import Tags from '@/pages/Tags'
 import Settings from '@/pages/Settings'
 
 export default function AppRoutes() {
@@ -32,6 +34,8 @@ export default function AppRoutes() {
           <Route path={ROUTES.CATEGORIES} element={<Categories />} />
           <Route path={ROUTES.BUDGETS} element={<Budgets />} />
           <Route path={ROUTES.RECURRING} element={<Recurring />} />
+          <Route path={ROUTES.GOALS} element={<Goals />} />
+          <Route path={ROUTES.TAGS} element={<Tags />} />
           <Route path={ROUTES.REPORTS} element={<Reports />} />
           <Route path={ROUTES.NOTIFICATIONS} element={<Notifications />} />
           <Route path={ROUTES.SETTINGS} element={<Settings />} />

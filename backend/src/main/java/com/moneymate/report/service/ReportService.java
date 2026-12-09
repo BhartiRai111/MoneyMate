@@ -4,6 +4,7 @@ import com.moneymate.common.exception.ApiException;
 import com.moneymate.currency.service.ExchangeRateService;
 import com.moneymate.dashboard.dto.CategoryBreakdownItem;
 import com.moneymate.dashboard.dto.SummaryResponse;
+import com.moneymate.dashboard.dto.TagBreakdownItem;
 import com.moneymate.dashboard.dto.TrendPoint;
 import com.moneymate.dashboard.service.DashboardService;
 import com.moneymate.report.dto.MonthlyReport;
@@ -26,7 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ReportService {
 
     private static final long MAX_RANGE_DAYS = 366L * 5;
-    private static final String CSV_HEADER = "Date,Type,Category,Amount,Currency,Description,Source\r\n";
+    private static final String CSV_HEADER = "Date,Type,Category,Amount,Currency,Description,Tags,Source\r\n";
 
     private final DashboardService dashboardService;
     private final TransactionService transactionService;
@@ -70,6 +71,13 @@ public class ReportService {
         return dashboardService.breakdown(userId, categoryType, from, to);
     }
 
+    /** Expense per tag between two dates (a transaction with several tags counts for each of them). */
+    @Transactional(readOnly = true)
+    public List<TagBreakdownItem> tags(Long userId, LocalDate from, LocalDate to) {
+        checkRange(from, to);
+        return dashboardService.tagBreakdown(userId, from, to);
+    }
+
     /** Transactions in their original currency (nothing is converted), as UTF-8 CSV with a byte-order mark for Excel. */
     @Transactional(readOnly = true)
     public byte[] exportCsv(Long userId, LocalDate from, LocalDate to) {
@@ -82,6 +90,7 @@ public class ReportService {
                     .append(t.amount().stripTrailingZeros().toPlainString()).append(',')
                     .append(t.currencyCode()).append(',')
                     .append(cell(t.description())).append(',')
+                    .append(cell(t.tags().stream().map(tag -> tag.name()).collect(java.util.stream.Collectors.joining("; ")))).append(',')
                     .append(t.source()).append("\r\n");
         }
         return csv.toString().getBytes(StandardCharsets.UTF_8);

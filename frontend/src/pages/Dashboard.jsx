@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { useAuth } from '@/context/AuthContext'
 import StatCard from '@/features/dashboard/StatCard'
 import { dashboardService } from '@/services/dashboardService'
+import { goalService } from '@/services/goalService'
 import { recurringService } from '@/services/recurringService'
 import { getErrorMessage } from '@/utils/errors'
 import { formatMoney, monthLabel } from '@/utils/format'
@@ -35,9 +36,10 @@ export default function Dashboard() {
       dashboardService.categoryBreakdown({ month, year }),
       dashboardService.recent(5),
       recurringService.upcoming(30),
+      goalService.list(),
     ])
-      .then(([summary, trends, breakdown, recent, upcoming]) => {
-        if (active) setData({ summary, trends, breakdown, recent, upcoming })
+      .then(([summary, trends, breakdown, recent, upcoming, goals]) => {
+        if (active) setData({ summary, trends, breakdown, recent, upcoming, goals: goals.filter((g) => g.status === 'ACTIVE') })
       })
       .catch((err) => {
         if (active) setError(getErrorMessage(err))
@@ -133,6 +135,29 @@ export default function Dashboard() {
           </CardContent>
         </Card>
       </div>
+
+      {data && data.goals.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Savings goals</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {data.goals.slice(0, 3).map((g) => (
+              <div key={g.id} className="space-y-1">
+                <div className="flex justify-between text-sm">
+                  <span className="font-medium">{g.name}</span>
+                  <span className="text-muted-foreground">
+                    {money(g.savedAmount)} of {money(g.targetAmount)} · {g.progressPercent}%
+                  </span>
+                </div>
+                <div className="h-2 overflow-hidden rounded-full bg-muted">
+                  <div className="h-full" style={{ width: `${Math.min(Number(g.progressPercent), 100)}%`, backgroundColor: g.color || 'var(--primary)' }} />
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>

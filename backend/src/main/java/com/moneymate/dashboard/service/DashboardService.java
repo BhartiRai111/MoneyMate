@@ -8,9 +8,13 @@ import com.moneymate.currency.repository.CurrencyRepository;
 import com.moneymate.currency.service.ExchangeRateService;
 import com.moneymate.dashboard.dto.CategoryBreakdownItem;
 import com.moneymate.dashboard.dto.SummaryResponse;
+import com.moneymate.dashboard.dto.TagBreakdownItem;
 import com.moneymate.dashboard.dto.TrendPoint;
 import com.moneymate.transaction.dto.CategoryTotalRow;
+import com.moneymate.tag.entity.Tag;
+import com.moneymate.tag.service.TagService;
 import com.moneymate.transaction.dto.MonthlyTotalRow;
+import com.moneymate.transaction.dto.TagTotalRow;
 import com.moneymate.transaction.dto.TotalRow;
 import com.moneymate.transaction.dto.TransactionResponse;
 import com.moneymate.transaction.service.TransactionService;
@@ -39,15 +43,17 @@ public class DashboardService {
     private final ExchangeRateService exchangeRateService;
     private final UserService userService;
     private final CurrencyRepository currencyRepository;
+    private final TagService tagService;
 
     public DashboardService(TransactionService transactionService, CategoryService categoryService,
                             ExchangeRateService exchangeRateService, UserService userService,
-                            CurrencyRepository currencyRepository) {
+                            CurrencyRepository currencyRepository, TagService tagService) {
         this.transactionService = transactionService;
         this.categoryService = categoryService;
         this.exchangeRateService = exchangeRateService;
         this.userService = userService;
         this.currencyRepository = currencyRepository;
+        this.tagService = tagService;
     }
 
     @Transactional(readOnly = true)
@@ -152,6 +158,26 @@ public class DashboardService {
                     return new CategoryBreakdownItem(e.getKey(), c.getName(), c.getColor(),
                             ExchangeRateService.round(e.getValue(), places), ExchangeRateService.round(percent, 1));
                 })
+                .toList();
+    }
+
+    /** Expense per tag between two dates, biggest first. Savings categories are left out. */
+    @Transactional(readOnly = true)
+    public List<TagBreakdownItem> tagBreakdown(Long userId, LocalDate from, LocalDate to) {
+        String base = userService.getMe(userId).baseCurrency();
+        List<TagTotalRow> rows = transactionService.tagTotals(userId, from, to, categoryService.systemCategoryIds(userId));
+        Map<String, BigDecimal> rates = rates(base, rows.stream().map(TagTotalRow::getCurrencyCode).toList());
+
+        Map<Long, BigDecimal> byTag = new TreeMap<>();
+        for (TagTotalRow row : rows) {
+            byTag.merge(row.getTagId(), toBase(row.getTotal(), row.getCurrencyCode(), base, rates), BigDecimal::add);
+        }
+        Map<Long, Tag> tags = tagService.findByIds(userId, byTag.keySet());
+        int places = decimals(base);
+        return byTag.entrySet().stream()
+                .sorted(Map.Entry.<Long, BigDecimal>comparingByValue().reversed())
+                .map(e -> new TagBreakdownItem(e.getKey(), tags.get(e.getKey()).getName(), tags.get(e.getKey()).getColor(),
+                        ExchangeRateService.round(e.getValue(), places)))
                 .toList();
     }
 
