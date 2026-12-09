@@ -2,7 +2,7 @@
 
 A full-stack personal finance management application with JWT authentication, email OTP verification, multi-currency transactions, budgeting and financial analytics.
 
-> Status: **Phase 1 (setup), Phase 2 (UI shell), Phase 3 (authentication) and Phase 4 (categories) done.** Next: Phase 5 – Transactions.
+> Status: **Phase 1 (setup), Phase 2 (UI shell), Phase 3 (authentication), Phase 4 (categories) and Phase 5 (transactions) done.** Next: Phase 6 – Dashboard (with live exchange rates).
 
 ## Features (planned)
 

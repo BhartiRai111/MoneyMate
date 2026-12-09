@@ -5,7 +5,11 @@ import com.moneymate.category.dto.CategoryResponse;
 import com.moneymate.category.entity.Category;
 import com.moneymate.category.repository.CategoryRepository;
 import com.moneymate.common.exception.ApiException;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -97,6 +101,13 @@ public class CategoryService {
             throw ApiException.badRequest("CATEGORY_ARCHIVED", "This category is archived.");
         }
         return category;
+    }
+
+    /** Used by other modules to show category names; only the user's own categories are returned. */
+    @Transactional(readOnly = true)
+    public Map<Long, Category> findByIds(Long userId, Collection<Long> ids) {
+        return categoryRepository.findByUserIdAndIdIn(userId, ids).stream()
+                .collect(Collectors.toMap(Category::getId, Function.identity()));
     }
 
     private Category loadEditable(Long userId, Long id) {

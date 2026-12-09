@@ -57,7 +57,7 @@ Locked response:
 
 | Method | Endpoint  | Purpose |
 | ------ | --------- | ------- |
-| GET    | `/`       | Filters: `type, categoryId, tagId, goalId, currency, source, from, to, search, page, size, sort` |
+| GET    | `/`       | Filters: `type, categoryId, currency, from, to, search, page (0-based), size (max 100), sortField (transactionDate\|amount), sortDirection`. Tag, goal and source filters arrive with those features. Returns `{items, page, size, totalItems, totalPages}` |
 | GET    | `/{id}`   | One transaction |
 | POST   | `/`       | Create `{type, categoryId, currencyCode, amount, transactionDate, description, tagIds?, goalId?}` |
 | PUT    | `/{id}`   | Update |
