@@ -92,7 +92,7 @@ List item:
 | PATCH  | `/{id}/pause`        | Pause |
 | PATCH  | `/{id}/resume`       | Resume |
 | DELETE | `/{id}`              | Delete rule (existing transactions kept) |
-| POST   | `/{id}/pay`          | For REMIND_ONLY: create the transaction for the current due date `{amount, transactionDate}` |
+| POST   | `/{id}/pay`          | For REMIND_ONLY: create the transaction for the current due date `{amount, transactionDate?}` (date defaults to today) and move to the next due date. 409 `ALREADY_PAID` if that date already has one |
 
 ### Currencies – `/api/currencies`
 

@@ -17,6 +17,7 @@ import java.time.LocalDate;
 public class Transaction {
 
     public static final String MANUAL = "MANUAL";
+    public static final String RECURRING = "RECURRING";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

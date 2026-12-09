@@ -134,6 +134,30 @@ public class TransactionService {
         return TransactionResponse.from(t, category);
     }
 
+    /**
+     * Used by the recurring-rule job and the "pay bill" action. The rule has already checked the category and currency.
+     * Returns false (and adds nothing) when this rule already has a transaction on that date, so re-runs are safe.
+     */
+    @Transactional
+    public boolean createFromRule(Long userId, Long ruleId, String type, Long categoryId, String currencyCode,
+                                  java.math.BigDecimal amount, LocalDate date, String description) {
+        if (transactionRepository.existsByRecurringRuleIdAndTransactionDate(ruleId, date)) {
+            return false;
+        }
+        Transaction t = new Transaction();
+        t.setUserId(userId);
+        t.setType(type);
+        t.setCategoryId(categoryId);
+        t.setCurrencyCode(currencyCode);
+        t.setAmount(amount);
+        t.setTransactionDate(date);
+        t.setDescription(description);
+        t.setSource(Transaction.RECURRING);
+        t.setRecurringRuleId(ruleId);
+        announceExpense(transactionRepository.save(t));
+        return true;
+    }
+
     @Transactional
     public void delete(Long userId, Long id) {
         transactionRepository.delete(load(userId, id));

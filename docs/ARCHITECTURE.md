@@ -145,11 +145,11 @@ login(email, password):
 | Job                     | Schedule      | Work |
 | ----------------------- | ------------- | ---- |
 | Exchange rate refresh   | every 6 hours | Fetch rates, insert into `exchange_rates` |
-| Recurring rules         | daily 00:30 IST | For each active rule with `next_run_date <= today`: AUTO_ADD → create transaction; advance `next_run_date` |
+| Recurring rules         | hourly at :30 IST | For each active rule with `next_run_date <= today`: AUTO_ADD → create transaction; advance `next_run_date` |
 | Bill reminders          | daily 08:00 IST | REMIND_ONLY rules due within `remind_days_before` → notification (once per due date) |
 | Cleanup                 | daily         | Delete expired OTPs, refresh tokens, cancelled import previews |
 
-**Idempotency:** `transactions` has a unique index on `(recurring_rule_id, transaction_date)`. If the job runs twice or the server restarts mid-run, the second insert fails and is skipped, so the same salary is never added twice. If the server was down for several days, the job catches up all missed dates.
+**Idempotency:** `transactions` has a unique index on `(recurring_rule_id, transaction_date)`. If the job runs twice or the server restarts mid-run, the second insert fails and is skipped, so the same salary is never added twice. If the server was down for several days, the job catches up all missed dates (it runs hourly, so a restart is caught up within the hour). Dates before a rule is created, edited or resumed are never back-filled.
 
 ## 9. Bank statement import
 

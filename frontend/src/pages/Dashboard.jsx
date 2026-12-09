@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { useAuth } from '@/context/AuthContext'
 import StatCard from '@/features/dashboard/StatCard'
 import { dashboardService } from '@/services/dashboardService'
+import { recurringService } from '@/services/recurringService'
 import { getErrorMessage } from '@/utils/errors'
 import { formatMoney, monthLabel } from '@/utils/format'
 
@@ -33,9 +34,10 @@ export default function Dashboard() {
       dashboardService.trends(6),
       dashboardService.categoryBreakdown({ month, year }),
       dashboardService.recent(5),
+      recurringService.upcoming(30),
     ])
-      .then(([summary, trends, breakdown, recent]) => {
-        if (active) setData({ summary, trends, breakdown, recent })
+      .then(([summary, trends, breakdown, recent, upcoming]) => {
+        if (active) setData({ summary, trends, breakdown, recent, upcoming })
       })
       .catch((err) => {
         if (active) setError(getErrorMessage(err))
@@ -131,6 +133,34 @@ export default function Dashboard() {
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Upcoming bills and income</CardTitle>
+          <CardDescription>Next 30 days</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {data && data.upcoming.length === 0 && <p className="text-sm text-muted-foreground">Nothing due. Add recurring rules to see them here.</p>}
+          {data && data.upcoming.length > 0 && (
+            <ul className="divide-y rounded-md border">
+              {data.upcoming.slice(0, 6).map((u) => (
+                <li key={`${u.ruleId}-${u.dueDate}`} className="flex items-center justify-between gap-3 px-3 py-2">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">{u.description || u.categoryName}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {u.dueDate}
+                      {u.mode === 'REMIND_ONLY' ? ' · reminder' : ' · automatic'}
+                    </p>
+                  </div>
+                  <span className={u.type === 'INCOME' ? 'text-income' : 'text-expense'}>
+                    {u.amount == null ? 'Varies' : formatMoney(u.amount, u.currencyCode)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
