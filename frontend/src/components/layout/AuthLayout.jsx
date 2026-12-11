@@ -12,7 +12,7 @@ export default function AuthLayout({ title, description, children, footer }) {
         <div className="mb-6 flex items-center justify-center gap-2 text-lg font-semibold">
           <Wallet className="size-6 text-primary" /> MoneyMate
         </div>
-        <div className="rounded-xl border bg-card p-6 shadow-sm">
+        <div className="rounded-3xl border-2 bg-card p-6">
           <h1 className="text-xl font-semibold">{title}</h1>
           {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
           <div className="mt-5">{children}</div>

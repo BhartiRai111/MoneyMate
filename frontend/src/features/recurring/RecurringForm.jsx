@@ -82,7 +82,7 @@ export default function RecurringForm({ rule, onSaved, onCancel }) {
   const hasCurrent = categories.some((c) => c.id === rule?.category.id)
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-md space-y-4 rounded-md border p-4">
+    <form onSubmit={handleSubmit} className="max-w-md space-y-4 rounded-2xl border-2 bg-card p-5">
       {message && <Alert variant="destructive">{message}</Alert>}
 
       <FormField id="rcMode" label="What should happen" error={errors.mode}>

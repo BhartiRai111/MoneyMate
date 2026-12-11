@@ -36,7 +36,7 @@ export default function MoveMoneyForm({ goal, mode, onSaved, onCancel }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-md space-y-4 rounded-md border p-4">
+    <form onSubmit={handleSubmit} className="max-w-md space-y-4 rounded-2xl border-2 bg-card p-5">
       <p className="text-sm font-medium">
         {deposit ? 'Add money to' : 'Take money out of'} {goal.name}
       </p>

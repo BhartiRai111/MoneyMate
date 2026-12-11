@@ -93,7 +93,7 @@ export default function Budgets() {
             <ul className="space-y-4">
               {budgets.map((b) => {
                 const percent = Number(b.usagePercent)
-                const barColor = percent >= 100 ? 'bg-destructive' : percent >= 80 ? 'bg-amber-500' : 'bg-primary'
+                const barColor = percent >= 100 ? 'bg-destructive' : percent >= 80 ? 'bg-amber-500' : 'bg-income'
                 return (
                   <li key={b.id} className="space-y-2">
                     <div className="flex items-center justify-between gap-3">

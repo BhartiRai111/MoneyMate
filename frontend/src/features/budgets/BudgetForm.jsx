@@ -46,7 +46,7 @@ export default function BudgetForm({ budget, month, year, onSaved, onCancel }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-md space-y-4 rounded-md border p-4">
+    <form onSubmit={handleSubmit} className="max-w-md space-y-4 rounded-2xl border-2 bg-card p-5">
       {message && <Alert variant="destructive">{message}</Alert>}
 
       {!editing && (

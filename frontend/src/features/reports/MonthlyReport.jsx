@@ -64,7 +64,7 @@ export default function MonthlyReport() {
           {tagTotals.length > 0 && (
             <div>
               <h3 className="mb-2 text-sm font-semibold">Expenses by tag</h3>
-              <ul className="divide-y rounded-md border">
+              <ul className="divide-y overflow-hidden rounded-2xl border-2 bg-card">
                 {tagTotals.map((t) => (
                   <li key={t.tagId} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
                     <span className="flex items-center gap-2">

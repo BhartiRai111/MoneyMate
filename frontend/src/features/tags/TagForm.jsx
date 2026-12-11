@@ -38,7 +38,7 @@ export default function TagForm({ tag, onSaved, onCancel }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-md space-y-4 rounded-md border p-4">
+    <form onSubmit={handleSubmit} className="max-w-md space-y-4 rounded-2xl border-2 bg-card p-5">
       {message && <Alert variant="destructive">{message}</Alert>}
       <FormField id="tagName" label="Name" error={errors.name}>
         <Input id="tagName" value={form.name} onChange={set('name')} maxLength={40} placeholder="e.g. goa-trip" aria-invalid={!!errors.name} />

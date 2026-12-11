@@ -7,7 +7,7 @@ export default function CategoryTable({ title, items, currency }) {
       {items.length === 0 ? (
         <p className="text-sm text-muted-foreground">No data for this month.</p>
       ) : (
-        <ul className="divide-y rounded-md border">
+        <ul className="divide-y overflow-hidden rounded-2xl border-2 bg-card">
           {items.map((c) => (
             <li key={c.categoryId} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
               <span className="flex items-center gap-2">

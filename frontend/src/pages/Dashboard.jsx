@@ -70,12 +70,13 @@ export default function Dashboard() {
       {loading && !data && <Spinner />}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Income" icon={ArrowUpCircle} tone="income" value={summary ? money(summary.income) : '—'} />
-        <StatCard label="Expenses" icon={ArrowDownCircle} tone="expense" value={summary ? money(summary.expense) : '—'} />
-        <StatCard label="Balance" icon={Wallet} value={summary ? money(summary.balance) : '—'} />
+        <StatCard label="Income" icon={ArrowUpCircle} color="green" value={summary ? money(summary.income) : '—'} />
+        <StatCard label="Expenses" icon={ArrowDownCircle} color="red" value={summary ? money(summary.expense) : '—'} />
+        <StatCard label="Balance" icon={Wallet} color="yellow" value={summary ? money(summary.balance) : '—'} />
         <StatCard
           label="Savings rate"
           icon={PiggyBank}
+          color="blue"
           value={summary ? (summary.savingsRate == null ? '—' : `${summary.savingsRate}%`) : '—'}
         />
       </div>
@@ -151,7 +152,7 @@ export default function Dashboard() {
                   </span>
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-muted">
-                  <div className="h-full" style={{ width: `${Math.min(Number(g.progressPercent), 100)}%`, backgroundColor: g.color || 'var(--primary)' }} />
+                  <div className="h-full" style={{ width: `${Math.min(Number(g.progressPercent), 100)}%`, backgroundColor: g.color || 'var(--income)' }} />
                 </div>
               </div>
             ))}
@@ -167,7 +168,7 @@ export default function Dashboard() {
         <CardContent>
           {data && data.upcoming.length === 0 && <p className="text-sm text-muted-foreground">Nothing due. Add recurring rules to see them here.</p>}
           {data && data.upcoming.length > 0 && (
-            <ul className="divide-y rounded-md border">
+            <ul className="divide-y overflow-hidden rounded-2xl border-2 bg-card">
               {data.upcoming.slice(0, 6).map((u) => (
                 <li key={`${u.ruleId}-${u.dueDate}`} className="flex items-center justify-between gap-3 px-3 py-2">
                   <div className="min-w-0">
@@ -194,7 +195,7 @@ export default function Dashboard() {
         <CardContent>
           {data && data.recent.length === 0 && <p className="text-sm text-muted-foreground">No transactions yet.</p>}
           {data && data.recent.length > 0 && (
-            <ul className="divide-y rounded-md border">
+            <ul className="divide-y overflow-hidden rounded-2xl border-2 bg-card">
               {data.recent.map((t) => (
                 <li key={t.id} className="flex items-center justify-between gap-3 px-3 py-2">
                   <div className="min-w-0">

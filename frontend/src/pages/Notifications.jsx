@@ -57,7 +57,7 @@ export default function Notifications() {
           ) : items.length === 0 ? (
             <p className="text-sm text-muted-foreground">Nothing here yet.</p>
           ) : (
-            <ul className="divide-y rounded-md border">
+            <ul className="divide-y overflow-hidden rounded-2xl border-2 bg-card">
               {items.map((n) => (
                 <li key={n.id} className="flex items-start justify-between gap-3 px-3 py-3">
                   <div className="min-w-0">

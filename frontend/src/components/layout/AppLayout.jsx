@@ -19,13 +19,14 @@ const NAV = [
   { to: ROUTES.GOALS, label: 'Goals', icon: Target },
   { to: ROUTES.TAGS, label: 'Tags', icon: Hash },
   { to: ROUTES.REPORTS, label: 'Reports', icon: BarChart3 },
+  { to: ROUTES.NOTIFICATIONS, label: 'Notifications', icon: Bell },
   { to: ROUTES.SETTINGS, label: 'Settings', icon: Settings },
 ]
 
 const linkClass = ({ isActive }) =>
   cn(
-    'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-    isActive ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-accent hover:text-foreground',
+    'flex items-center gap-3 rounded-full px-3 py-2 text-sm font-medium transition-colors',
+    isActive ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-accent hover:text-foreground',
   )
 
 export default function AppLayout() {
@@ -43,25 +44,38 @@ export default function AppLayout() {
   return (
     <div className="min-h-screen md:grid md:grid-cols-[16rem_1fr]">
       {/* Sidebar (desktop) */}
-      <aside className="hidden border-r bg-card md:flex md:flex-col">
-        <div className="flex h-14 items-center gap-2 border-b px-4 font-semibold">
-          <Wallet className="size-5 text-primary" /> MoneyMate
+      <aside className="hidden bg-sidebar md:flex md:flex-col">
+        <div className="flex h-16 items-center gap-2 px-5 text-lg font-bold">
+          <Wallet className="size-5" /> MoneyMate
         </div>
-        <nav className="flex-1 space-y-1 p-3">
+        <nav className="flex-1 space-y-1 px-3 pb-3">
           {NAV.map(({ to, label, icon: Icon, end }) => (
             <NavLink key={to} to={to} end={end} className={linkClass}>
               <Icon className="size-4" /> {label}
+              {to === ROUTES.NOTIFICATIONS && unread > 0 && (
+                <span className="ml-auto flex min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-[10px] leading-5 text-white">
+                  {unread > 9 ? '9+' : unread}
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>
+        <div className="flex items-center gap-2 border-t-2 p-3">
+          <span className="min-w-0 flex-1 truncate px-2 text-sm font-medium">{user?.fullName}</span>
+          <ThemeToggle />
+          <Button variant="ghost" size="icon" onClick={signOut} title="Log out">
+            <LogOut className="size-4" />
+            <span className="sr-only">Log out</span>
+          </Button>
+        </div>
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <header className="flex h-14 items-center justify-between border-b bg-card px-4">
-          <span className="font-semibold md:hidden">MoneyMate</span>
-          <span className="hidden text-sm text-muted-foreground md:block">{user?.fullName}</span>
+        {/* Top bar (mobile only, the sidebar has all of this on desktop) */}
+        <header className="flex h-14 items-center justify-between bg-sidebar px-4 md:hidden">
+          <span className="font-semibold">MoneyMate</span>
           <div className="flex items-center gap-1">
-            <Button asChild variant="ghost" size="icon" className="md:hidden">
+            <Button asChild variant="ghost" size="icon">
               <NavLink to={ROUTES.SETTINGS} title="Settings">
                 <Settings className="size-4" />
                 <span className="sr-only">Settings</span>
@@ -86,20 +100,20 @@ export default function AppLayout() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 pb-24 md:p-6 md:pb-6">
+        <main className="flex-1 p-4 pb-24 md:p-8 md:pb-8">
           <Outlet />
         </main>
       </div>
 
       {/* Bottom nav (mobile) */}
-      <nav className="fixed inset-x-0 bottom-0 flex justify-around border-t bg-card py-1 md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 flex justify-around border-t-2 bg-card py-1 md:hidden">
         {NAV.slice(0, 5).map(({ to, label, icon: Icon, end }) => (
           <NavLink
             key={to}
             to={to}
             end={end}
             className={({ isActive }) =>
-              cn('flex flex-col items-center gap-0.5 px-2 py-1 text-[10px]', isActive ? 'text-primary' : 'text-muted-foreground')
+              cn('flex flex-col items-center gap-0.5 px-2 py-1 text-[10px]', isActive ? 'text-foreground font-semibold' : 'text-muted-foreground')
             }
           >
             <Icon className="size-5" /> {label}

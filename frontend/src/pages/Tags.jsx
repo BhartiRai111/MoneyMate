@@ -64,7 +64,7 @@ export default function Tags() {
           ) : tags.length === 0 ? (
             <p className="text-sm text-muted-foreground">No tags yet.</p>
           ) : (
-            <ul className="divide-y rounded-md border">
+            <ul className="divide-y overflow-hidden rounded-2xl border-2 bg-card">
               {tags.map((t) => (
                 <li key={t.id} className="flex items-center justify-between gap-3 px-3 py-2">
                   <div className="flex items-center gap-3">

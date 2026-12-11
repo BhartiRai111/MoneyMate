@@ -64,7 +64,7 @@ export default function YearlyReport() {
               </div>
             </CardContent>
           </Card>
-          <ul className="divide-y rounded-md border text-sm">
+          <ul className="divide-y overflow-hidden rounded-2xl border-2 bg-card text-sm">
             {report.months.map((m) => (
               <li key={m.month} className="flex items-center justify-between gap-3 px-3 py-2">
                 <span>{monthLabel(m.year, m.month)}</span>

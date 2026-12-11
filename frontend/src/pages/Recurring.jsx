@@ -86,7 +86,7 @@ export default function Recurring() {
           ) : rules.length === 0 ? (
             <p className="text-sm text-muted-foreground">No recurring rules yet.</p>
           ) : (
-            <ul className="divide-y rounded-md border">
+            <ul className="divide-y overflow-hidden rounded-2xl border-2 bg-card">
               {rules.map((r) => (
                 <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 px-3 py-3">
                   <div className="min-w-0">

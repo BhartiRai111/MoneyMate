@@ -46,7 +46,7 @@ export default function GoalForm({ goal, onSaved, onCancel }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-md space-y-4 rounded-md border p-4">
+    <form onSubmit={handleSubmit} className="max-w-md space-y-4 rounded-2xl border-2 bg-card p-5">
       {message && <Alert variant="destructive">{message}</Alert>}
       <FormField id="goalName" label="Goal name" error={errors.name}>
         <Input id="goalName" value={form.name} onChange={set('name')} maxLength={100} placeholder="e.g. Goa trip, Emergency fund" aria-invalid={!!errors.name} />

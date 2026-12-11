@@ -59,13 +59,13 @@ export default function SessionsList() {
         {sessions === null && !error && <Spinner />}
 
         {sessions?.map((s) => (
-          <div key={s.id} className="flex items-center justify-between gap-3 rounded-md border p-3">
+          <div key={s.id} className="flex items-center justify-between gap-3 rounded-2xl border-2 p-3">
             <div className="flex min-w-0 items-center gap-3">
               <Monitor className="size-5 shrink-0 text-muted-foreground" />
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium">
                   {describeDevice(s.userAgent)}
-                  {s.current && <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-xs text-primary">This device</span>}
+                  {s.current && <span className="ml-2 rounded-full bg-income/15 px-2 py-0.5 text-xs text-income">This device</span>}
                 </p>
                 <p className="truncate text-xs text-muted-foreground">
                   {s.ipAddress || 'Unknown IP'} · last active {formatDateTime(s.lastUsedAt)}

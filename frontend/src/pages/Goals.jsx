@@ -102,7 +102,7 @@ export default function Goals() {
                     <span className="text-sm font-semibold">{g.progressPercent}%</span>
                   </div>
                   <div className="h-2 overflow-hidden rounded-full bg-muted">
-                    <div className="h-full" style={{ width: `${Math.min(Number(g.progressPercent), 100)}%`, backgroundColor: g.color || 'var(--primary)' }} />
+                    <div className="h-full" style={{ width: `${Math.min(Number(g.progressPercent), 100)}%`, backgroundColor: g.color || 'var(--income)' }} />
                   </div>
                   <p className="text-sm text-muted-foreground">
                     {money(g.savedAmount)} of {money(g.targetAmount)}

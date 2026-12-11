@@ -65,7 +65,7 @@ function Select({ id, value, onChange, disabled, className, children, ...props }
         onClick={() => (open ? setOpen(false) : openList())}
         onKeyDown={handleKeyDown}
         className={cn(
-          'flex h-9 w-full items-center gap-2 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
+          'flex h-9 w-full items-center gap-2 rounded-xl border-2 border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
           className,
         )}
         {...props}
@@ -76,7 +76,7 @@ function Select({ id, value, onChange, disabled, className, children, ...props }
       </button>
 
       {open && (
-        <ul role="listbox" className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md">
+        <ul role="listbox" className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-xl border-2 bg-popover p-1.5 text-popover-foreground shadow-lg">
           {options.map((o, i) => {
             const Icon = o.icon
             return (
@@ -86,7 +86,7 @@ function Select({ id, value, onChange, disabled, className, children, ...props }
                 aria-selected={i === selectedIndex}
                 onMouseEnter={() => setActive(i)}
                 onClick={() => choose(o)}
-                className={cn('flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm', i === active && 'bg-accent text-accent-foreground')}
+                className={cn('flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm', i === active && 'bg-accent text-accent-foreground')}
               >
                 {Icon && <Icon className="size-4 shrink-0 text-muted-foreground" />}
                 <span className="flex-1 truncate">{o.label}</span>
