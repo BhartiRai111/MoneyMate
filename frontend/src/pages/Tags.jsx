@@ -1,3 +1,4 @@
+import { Hash } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import Spinner from '@/components/common/Spinner'
 import { Alert } from '@/components/ui/alert'
@@ -57,35 +58,39 @@ export default function Tags() {
       {editor && <TagForm key={editor.id ?? 'new'} tag={editor.id ? editor : null} onSaved={handleSaved} onCancel={() => setEditor(null)} />}
       {error && <Alert variant="destructive">{error}</Alert>}
 
-      <Card>
-        <CardContent>
-          {loading ? (
-            <Spinner />
-          ) : tags.length === 0 ? (
+      {loading ? (
+        <Spinner />
+      ) : tags.length === 0 ? (
+        <Card>
+          <CardContent>
             <p className="text-sm text-muted-foreground">No tags yet.</p>
-          ) : (
-            <ul className="divide-y overflow-hidden rounded-2xl border-2 bg-card">
-              {tags.map((t) => (
-                <li key={t.id} className="flex items-center justify-between gap-3 px-3 py-2">
-                  <div className="flex items-center gap-3">
-                    <span className="h-3 w-3 rounded-full" style={{ backgroundColor: t.color || '#9ca3af' }} />
-                    <span className="text-sm">{t.name}</span>
-                    <span className="text-xs text-muted-foreground">{t.usageCount} transaction(s)</span>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button size="sm" variant="outline" onClick={() => setEditor(t)}>
-                      Edit
-                    </Button>
-                    <Button size="sm" variant="outline" onClick={() => handleDelete(t)}>
-                      Delete
-                    </Button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {tags.map((t) => (
+            <Card key={t.id}>
+              <CardContent className="flex items-center gap-3">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: `${t.color || '#9ca3af'}33` }}>
+                  <Hash className="size-4" style={{ color: t.color || '#9ca3af' }} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-medium">{t.name}</p>
+                  <p className="text-xs text-muted-foreground">{t.usageCount} transaction(s)</p>
+                </div>
+                <div className="flex gap-2">
+                  <Button size="sm" variant="outline" onClick={() => setEditor(t)}>
+                    Edit
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => handleDelete(t)}>
+                    Delete
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

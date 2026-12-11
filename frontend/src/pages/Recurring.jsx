@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import PayForm from '@/features/recurring/PayForm'
 import RecurringForm from '@/features/recurring/RecurringForm'
 import { recurringService } from '@/services/recurringService'
+import { categoryIcon } from '@/utils/categoryIcons'
 import { getErrorMessage } from '@/utils/errors'
 import { formatMoney } from '@/utils/format'
 
@@ -86,10 +87,16 @@ export default function Recurring() {
           ) : rules.length === 0 ? (
             <p className="text-sm text-muted-foreground">No recurring rules yet.</p>
           ) : (
-            <ul className="divide-y overflow-hidden rounded-2xl border-2 bg-card">
-              {rules.map((r) => (
-                <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 px-3 py-3">
-                  <div className="min-w-0">
+            <ul className="divide-y">
+              {rules.map((r) => {
+                const Icon = categoryIcon(r.category.name)
+                return (
+                <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted">
+                      <Icon className="size-4 text-muted-foreground" />
+                    </span>
+                    <div className="min-w-0">
                     <p className={r.isActive ? 'text-sm font-medium' : 'text-sm font-medium text-muted-foreground'}>
                       {r.description || r.category.name}
                       {!r.isActive && <span className="ml-2 text-xs">(paused or ended)</span>}
@@ -97,8 +104,10 @@ export default function Recurring() {
                     <p className="text-xs text-muted-foreground">
                       {describeRepeat(r)} · next {r.nextRunDate} · {r.mode === 'AUTO_ADD' ? 'adds automatically' : 'reminder only'} · {r.category.name}
                     </p>
+                    </div>
                   </div>
                   <div className="flex items-center gap-2">
+                    <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs">{r.mode === 'AUTO_ADD' ? 'Auto' : 'Remind'}</span>
                     <span className={r.type === 'INCOME' ? 'text-income' : 'text-expense'}>
                       {r.amount == null ? 'Varies' : formatMoney(r.amount, r.currencyCode)}
                     </span>
@@ -131,7 +140,8 @@ export default function Recurring() {
                     </Button>
                   </div>
                 </li>
-              ))}
+                )
+              })}
             </ul>
           )}
         </CardContent>

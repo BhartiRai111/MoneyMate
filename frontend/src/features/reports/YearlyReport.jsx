@@ -55,7 +55,7 @@ export default function YearlyReport() {
                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
                     <XAxis dataKey="name" tickLine={false} axisLine={false} fontSize={12} />
                     <YAxis tickLine={false} axisLine={false} fontSize={12} width={56} />
-                    <Tooltip formatter={(v) => formatMoney(v, report.baseCurrency)} />
+                    <Tooltip contentStyle={{ background: 'var(--card)', border: '2px solid var(--border)', borderRadius: 12 }} labelStyle={{ color: 'var(--foreground)' }} formatter={(v) => formatMoney(v, report.baseCurrency)} />
                     <Legend />
                     <Bar dataKey="Income" fill="var(--income)" radius={[3, 3, 0, 0]} />
                     <Bar dataKey="Expenses" fill="var(--expense)" radius={[3, 3, 0, 0]} />

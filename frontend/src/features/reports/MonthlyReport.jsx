@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react'
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 import Spinner from '@/components/common/Spinner'
 import { Alert } from '@/components/ui/alert'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import StatCard from '@/features/dashboard/StatCard'
 import { reportService } from '@/services/reportService'
 import { getErrorMessage } from '@/utils/errors'
 import { formatMoney } from '@/utils/format'
 import CategoryTable from './CategoryTable'
+
+const FALLBACK_COLORS = ['#6366f1', '#f59e0b', '#10b981', '#ef4444', '#06b6d4', '#8b5cf6', '#ec4899', '#84cc16']
 
 const currentMonth = () => new Date().toLocaleDateString('en-CA').slice(0, 7) // yyyy-mm
 
@@ -45,22 +49,51 @@ export default function MonthlyReport() {
       {loading && !report && <Spinner />}
       {s && (
         <>
-          <Card>
-            <CardHeader>
-              <CardTitle>Summary ({s.baseCurrency}, approx., at current rates)</CardTitle>
-            </CardHeader>
-            <CardContent className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-5">
-              <div><p className="text-muted-foreground">Income</p><p className="text-lg font-semibold text-income">{money(s.income)}</p></div>
-              <div><p className="text-muted-foreground">Expenses</p><p className="text-lg font-semibold text-expense">{money(s.expense)}</p></div>
-              <div><p className="text-muted-foreground">Moved to savings</p><p className="text-lg font-semibold">{money(s.saved)}</p></div>
-              <div><p className="text-muted-foreground">Balance</p><p className="text-lg font-semibold">{money(s.balance)}</p></div>
-              <div><p className="text-muted-foreground">Savings rate</p><p className="text-lg font-semibold">{s.savingsRate == null ? '—' : `${s.savingsRate}%`}</p></div>
-            </CardContent>
-          </Card>
-          <div className="grid gap-4 lg:grid-cols-2">
-            <CategoryTable title="Expenses by category" items={report.expenseByCategory} currency={s.baseCurrency} />
-            <CategoryTable title="Income by category" items={report.incomeByCategory} currency={s.baseCurrency} />
+          <p className="text-sm text-muted-foreground">Amounts in {s.baseCurrency} (approx., at current rates).</p>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            <StatCard label="Income" color="green" value={money(s.income)} />
+            <StatCard label="Expenses" color="red" value={money(s.expense)} />
+            <StatCard label="Moved to savings" color="blue" value={money(s.saved)} />
+            <StatCard label="Balance" color="yellow" value={money(s.balance)} />
+            <StatCard label="Savings rate" value={s.savingsRate == null ? '—' : `${s.savingsRate}%`} />
           </div>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Card>
+              <CardHeader>
+                <CardTitle>Spending by category</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {report.expenseByCategory.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">No data for this month.</p>
+                ) : (
+                  <div className="flex flex-wrap items-center gap-6">
+                    <div className="h-44 w-44">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <PieChart>
+                          <Pie data={report.expenseByCategory.map((c) => ({ name: c.name, value: Number(c.amount) }))} dataKey="value" nameKey="name" innerRadius={45} outerRadius={80} stroke="none">
+                            {report.expenseByCategory.map((c, i) => (
+                              <Cell key={c.categoryId} fill={c.color || FALLBACK_COLORS[i % FALLBACK_COLORS.length]} />
+                            ))}
+                          </Pie>
+                          <Tooltip contentStyle={{ background: 'var(--card)', border: '2px solid var(--border)', borderRadius: 12 }} labelStyle={{ color: 'var(--foreground)' }} formatter={(v) => money(v)} />
+                        </PieChart>
+                      </ResponsiveContainer>
+                    </div>
+                    <ul className="space-y-1.5 text-sm">
+                      {report.expenseByCategory.map((c, i) => (
+                        <li key={c.categoryId} className="flex items-center gap-2">
+                          <span className="h-3 w-3 rounded-full" style={{ backgroundColor: c.color || FALLBACK_COLORS[i % FALLBACK_COLORS.length] }} />
+                          {c.name} <span className="text-muted-foreground">{c.percent}%</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+            <CategoryTable title="Top expense categories" items={report.expenseByCategory} currency={s.baseCurrency} />
+          </div>
+          <CategoryTable title="Income by category" items={report.incomeByCategory} currency={s.baseCurrency} />
           {tagTotals.length > 0 && (
             <div>
               <h3 className="mb-2 text-sm font-semibold">Expenses by tag</h3>

@@ -17,6 +17,7 @@ export default function Goals() {
   const [error, setError] = useState('')
   const [editor, setEditor] = useState(null) // null = closed, {} = new, goal = edit
   const [move, setMove] = useState(null) // { goal, mode }
+  const [tab, setTab] = useState('ACTIVE')
 
   const load = useCallback(async () => {
     setError('')
@@ -55,6 +56,7 @@ export default function Goals() {
   }
 
   const money = (v) => formatMoney(v, user.baseCurrency)
+  const shown = goals.filter((g) => g.status === tab)
 
   return (
     <div className="space-y-4">
@@ -77,55 +79,67 @@ export default function Goals() {
       {move && <MoveMoneyForm key={`${move.goal.id}-${move.mode}`} goal={move.goal} mode={move.mode} onSaved={handleSaved} onCancel={() => setMove(null)} />}
       {error && <Alert variant="destructive">{error}</Alert>}
 
+      <div className="flex gap-2">
+        {[['ACTIVE', 'Active'], ['COMPLETED', 'Completed'], ['ARCHIVED', 'Archived']].map(([id, label]) => (
+          <Button key={id} size="sm" variant={tab === id ? 'default' : 'outline'} onClick={() => setTab(id)}>
+            {label}
+          </Button>
+        ))}
+      </div>
+
       {loading ? (
         <Spinner />
-      ) : goals.length === 0 ? (
+      ) : shown.length === 0 ? (
         <Card>
           <CardContent>
-            <p className="text-sm text-muted-foreground">No goals yet.</p>
+            <p className="text-sm text-muted-foreground">{goals.length === 0 ? 'No goals yet.' : 'No goals in this tab.'}</p>
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
-          {goals.map((g) => {
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {shown.map((g) => {
             const archived = g.status === 'ARCHIVED'
             return (
               <Card key={g.id} className={archived ? 'opacity-70' : ''}>
-                <CardContent className="space-y-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="font-medium">{g.name}</p>
+                <CardContent className="space-y-4">
+                  <div className="flex items-center gap-4">
+                    <div
+                      className="flex size-20 shrink-0 items-center justify-center rounded-full"
+                      style={{ background: `conic-gradient(${g.color || 'var(--income)'} ${Math.min(Number(g.progressPercent), 100)}%, var(--muted) 0)` }}
+                    >
+                      <span className="flex size-14 items-center justify-center rounded-full bg-card text-sm font-semibold">{g.progressPercent}%</span>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold">{g.name}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {money(g.savedAmount)} of {money(g.targetAmount)}
+                      </p>
                       <p className="text-xs text-muted-foreground">
                         {g.status === 'COMPLETED' ? 'Goal reached 🎉' : archived ? 'Archived' : g.targetDate ? `By ${g.targetDate}` : 'No target date'}
+                        {g.monthlyNeeded != null && ` · ${money(g.monthlyNeeded)} a month`}
                       </p>
                     </div>
-                    <span className="text-sm font-semibold">{g.progressPercent}%</span>
                   </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-muted">
-                    <div className="h-full" style={{ width: `${Math.min(Number(g.progressPercent), 100)}%`, backgroundColor: g.color || 'var(--income)' }} />
-                  </div>
-                  <p className="text-sm text-muted-foreground">
-                    {money(g.savedAmount)} of {money(g.targetAmount)}
-                    {g.monthlyNeeded != null && ` · ${money(g.monthlyNeeded)} a month to reach it`}
-                  </p>
+                  {!archived && (
+                    <div className="flex gap-2">
+                      <Button className="flex-1" onClick={() => { setEditor(null); setMove({ goal: g, mode: 'deposit' }) }}>
+                        Add money
+                      </Button>
+                      <Button className="flex-1" variant="outline" onClick={() => { setEditor(null); setMove({ goal: g, mode: 'withdraw' }) }}>
+                        Take out
+                      </Button>
+                    </div>
+                  )}
                   <div className="flex flex-wrap gap-2">
                     {!archived && (
-                      <>
-                        <Button size="sm" onClick={() => { setEditor(null); setMove({ goal: g, mode: 'deposit' }) }}>
-                          Add money
-                        </Button>
-                        <Button size="sm" variant="outline" onClick={() => { setEditor(null); setMove({ goal: g, mode: 'withdraw' }) }}>
-                          Take out
-                        </Button>
-                        <Button size="sm" variant="outline" onClick={() => { setMove(null); setEditor(g) }}>
-                          Edit
-                        </Button>
-                      </>
+                      <Button size="sm" variant="ghost" onClick={() => { setMove(null); setEditor(g) }}>
+                        Edit
+                      </Button>
                     )}
-                    <Button size="sm" variant="outline" onClick={act(() => (archived ? goalService.restore(g.id) : goalService.archive(g.id)))}>
+                    <Button size="sm" variant="ghost" onClick={act(() => (archived ? goalService.restore(g.id) : goalService.archive(g.id)))}>
                       {archived ? 'Restore' : 'Archive'}
                     </Button>
-                    <Button size="sm" variant="outline" onClick={() => handleDelete(g)}>
+                    <Button size="sm" variant="ghost" onClick={() => handleDelete(g)}>
                       Delete
                     </Button>
                   </div>

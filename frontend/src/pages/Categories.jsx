@@ -92,7 +92,7 @@ export default function Categories() {
           ) : categories.length === 0 ? (
             <p className="text-sm text-muted-foreground">No categories yet.</p>
           ) : (
-            <ul className="divide-y overflow-hidden rounded-2xl border-2 bg-card">
+            <ul className="divide-y">
               {categories.map((c) => (
                 <li key={c.id} className="flex items-center justify-between gap-3 px-3 py-2">
                   <div className="flex items-center gap-3">

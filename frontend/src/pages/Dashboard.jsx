@@ -10,6 +10,7 @@ import StatCard from '@/features/dashboard/StatCard'
 import { dashboardService } from '@/services/dashboardService'
 import { goalService } from '@/services/goalService'
 import { recurringService } from '@/services/recurringService'
+import { categoryIcon } from '@/utils/categoryIcons'
 import { getErrorMessage } from '@/utils/errors'
 import { formatMoney, monthLabel } from '@/utils/format'
 
@@ -98,7 +99,7 @@ export default function Dashboard() {
                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
                     <XAxis dataKey="name" tickLine={false} axisLine={false} fontSize={12} />
                     <YAxis tickLine={false} axisLine={false} fontSize={12} width={56} />
-                    <Tooltip formatter={(v) => formatMoney(v, base)} />
+                    <Tooltip contentStyle={{ background: 'var(--card)', border: '2px solid var(--border)', borderRadius: 12 }} labelStyle={{ color: 'var(--foreground)' }} formatter={(v) => formatMoney(v, base)} />
                     <Legend />
                     <Bar dataKey="Income" fill="var(--income)" radius={[3, 3, 0, 0]} />
                     <Bar dataKey="Expenses" fill="var(--expense)" radius={[3, 3, 0, 0]} />
@@ -127,7 +128,7 @@ export default function Dashboard() {
                         <Cell key={c.categoryId} fill={c.color || FALLBACK_COLORS[i % FALLBACK_COLORS.length]} />
                       ))}
                     </Pie>
-                    <Tooltip formatter={(v) => formatMoney(v, base)} />
+                    <Tooltip contentStyle={{ background: 'var(--card)', border: '2px solid var(--border)', borderRadius: 12 }} labelStyle={{ color: 'var(--foreground)' }} formatter={(v) => formatMoney(v, base)} />
                     <Legend />
                   </PieChart>
                 </ResponsiveContainer>
@@ -168,7 +169,7 @@ export default function Dashboard() {
         <CardContent>
           {data && data.upcoming.length === 0 && <p className="text-sm text-muted-foreground">Nothing due. Add recurring rules to see them here.</p>}
           {data && data.upcoming.length > 0 && (
-            <ul className="divide-y overflow-hidden rounded-2xl border-2 bg-card">
+            <ul className="divide-y">
               {data.upcoming.slice(0, 6).map((u) => (
                 <li key={`${u.ruleId}-${u.dueDate}`} className="flex items-center justify-between gap-3 px-3 py-2">
                   <div className="min-w-0">
@@ -195,20 +196,26 @@ export default function Dashboard() {
         <CardContent>
           {data && data.recent.length === 0 && <p className="text-sm text-muted-foreground">No transactions yet.</p>}
           {data && data.recent.length > 0 && (
-            <ul className="divide-y overflow-hidden rounded-2xl border-2 bg-card">
-              {data.recent.map((t) => (
-                <li key={t.id} className="flex items-center justify-between gap-3 px-3 py-2">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">{t.description || t.category.name}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {t.transactionDate} · {t.category.name}
-                    </p>
-                  </div>
-                  <span className={t.type === 'INCOME' ? 'text-income' : 'text-expense'}>
-                    {t.type === 'INCOME' ? '+' : '-'} {formatMoney(t.amount, t.currencyCode)}
-                  </span>
-                </li>
-              ))}
+            <ul className="divide-y">
+              {data.recent.map((t) => {
+                const Icon = categoryIcon(t.category.name)
+                return (
+                  <li key={t.id} className="flex items-center gap-3 py-3">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted">
+                      <Icon className="size-4 text-muted-foreground" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium">{t.description || t.category.name}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {t.transactionDate} · {t.category.name}
+                      </p>
+                    </div>
+                    <span className={t.type === 'INCOME' ? 'font-semibold text-income' : 'font-semibold text-expense'}>
+                      {t.type === 'INCOME' ? '+' : '-'} {formatMoney(t.amount, t.currencyCode)}
+                    </span>
+                  </li>
+                )
+              })}
             </ul>
           )}
         </CardContent>

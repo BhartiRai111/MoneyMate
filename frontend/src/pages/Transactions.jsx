@@ -97,7 +97,7 @@ export default function Transactions() {
       )}
 
       <Card>
-        <CardContent className="space-y-4">
+        <CardContent>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
             <Select aria-label="Type" value={filters.type} onChange={(e) => {
               setPage(0)
@@ -127,38 +127,55 @@ export default function Transactions() {
             <Input aria-label="To date" type="date" value={filters.to} onChange={setFilter('to')} />
             <Input aria-label="Search" placeholder="Search description" value={filters.search} onChange={setFilter('search')} />
           </div>
+        </CardContent>
+      </Card>
 
-          {error && <Alert variant="destructive">{error}</Alert>}
+      {error && <Alert variant="destructive">{error}</Alert>}
 
+      <Card>
+        <CardContent className="space-y-4">
           {loading ? (
             <Spinner />
           ) : data.items.length === 0 ? (
             <p className="text-sm text-muted-foreground">No transactions found.</p>
           ) : (
-            <ul className="divide-y overflow-hidden rounded-2xl border-2 bg-card">
-              {data.items.map((t) => (
-                <li key={t.id} className="flex items-center justify-between gap-3 px-3 py-2">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">{t.description || t.category.name}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {t.transactionDate} · {t.category.name}
-                      {t.goalId && ' · savings goal'}
-                      {t.tags.map((tag) => ` · #${tag.name}`)}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className={t.type === 'INCOME' ? 'text-income' : 'text-expense'}>{formatAmount(t)}</span>
-                    {!t.goalId && (
-                      <Button size="sm" variant="outline" onClick={() => setEditor(t)}>
-                        Edit
+            <ul className="divide-y">
+              {data.items.map((t) => {
+                const Icon = categoryIcon(t.category.name)
+                return (
+                  <li key={t.id} className="flex flex-wrap items-center gap-3 py-3">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted">
+                      <Icon className="size-4 text-muted-foreground" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium">{t.description || t.category.name}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {t.category.name}
+                        {t.goalId && ' · savings goal'}
+                      </p>
+                    </div>
+                    <div className="hidden flex-wrap gap-1 md:flex md:w-44">
+                      {t.tags.map((tag) => (
+                        <span key={tag.id} className="rounded-full bg-muted px-2.5 py-0.5 text-xs">
+                          {tag.name}
+                        </span>
+                      ))}
+                    </div>
+                    <span className="w-24 text-sm text-muted-foreground">{t.transactionDate}</span>
+                    <span className={`w-32 text-right font-semibold ${t.type === 'INCOME' ? 'text-income' : 'text-expense'}`}>{formatAmount(t)}</span>
+                    <div className="flex items-center gap-2">
+                      {!t.goalId && (
+                        <Button size="sm" variant="outline" onClick={() => setEditor(t)}>
+                          Edit
+                        </Button>
+                      )}
+                      <Button size="sm" variant="outline" onClick={() => handleDelete(t)}>
+                        Delete
                       </Button>
-                    )}
-                    <Button size="sm" variant="outline" onClick={() => handleDelete(t)}>
-                      Delete
-                    </Button>
-                  </div>
-                </li>
-              ))}
+                    </div>
+                  </li>
+                )
+              })}
             </ul>
           )}
 

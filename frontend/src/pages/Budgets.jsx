@@ -1,3 +1,4 @@
+import { Wallet } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import Spinner from '@/components/common/Spinner'
 import { Alert } from '@/components/ui/alert'
@@ -6,7 +7,9 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { useAuth } from '@/context/AuthContext'
 import BudgetForm from '@/features/budgets/BudgetForm'
+import { cn } from '@/lib/utils'
 import { budgetService } from '@/services/budgetService'
+import { categoryIcon } from '@/utils/categoryIcons'
 import { getErrorMessage } from '@/utils/errors'
 import { formatMoney } from '@/utils/format'
 
@@ -83,21 +86,46 @@ export default function Budgets() {
 
       {error && <Alert variant="destructive">{error}</Alert>}
 
-      <Card>
-        <CardContent>
-          {loading ? (
-            <Spinner />
-          ) : budgets.length === 0 ? (
+      {loading ? (
+        <Spinner />
+      ) : budgets.length === 0 ? (
+        <Card>
+          <CardContent>
             <p className="text-sm text-muted-foreground">No budgets for this month yet.</p>
-          ) : (
-            <ul className="space-y-4">
-              {budgets.map((b) => {
-                const percent = Number(b.usagePercent)
-                const barColor = percent >= 100 ? 'bg-destructive' : percent >= 80 ? 'bg-amber-500' : 'bg-income'
-                return (
-                  <li key={b.id} className="space-y-2">
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {[...budgets]
+            .sort((a, b) => (a.categoryName == null ? -1 : 0) - (b.categoryName == null ? -1 : 0))
+            .map((b) => {
+              const percent = Number(b.usagePercent)
+              const overall = b.categoryName == null
+              const Icon = overall ? Wallet : categoryIcon(b.categoryName)
+              const barColor = percent >= 100 ? 'bg-destructive' : percent >= 80 ? 'bg-amber-500' : 'bg-income'
+              const textColor = percent >= 100 ? 'text-destructive' : percent >= 80 ? 'text-amber-500' : 'text-income'
+              return (
+                <Card key={b.id} className={cn(overall && 'border-0 bg-tone-green md:col-span-2 xl:col-span-3')}>
+                  <CardContent className="space-y-3">
+                    <div className="flex items-center gap-3">
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-background/60">
+                        <Icon className="size-4 text-foreground/70" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-medium">{b.categoryName ?? 'Overall monthly budget'}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {money(b.spent)} of {money(b.amount)}
+                        </p>
+                      </div>
+                      <span className={cn('text-sm font-semibold', textColor)}>{b.usagePercent}%</span>
+                    </div>
+                    <div className="h-2.5 overflow-hidden rounded-full bg-foreground/10">
+                      <div className={`h-full rounded-full ${barColor}`} style={{ width: `${Math.min(percent, 100)}%` }} />
+                    </div>
                     <div className="flex items-center justify-between gap-3">
-                      <p className="font-medium">{b.categoryName ?? 'Overall'}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {Number(b.remaining) >= 0 ? `${money(b.remaining)} left` : `${money(-b.remaining)} over budget`}
+                      </p>
                       <div className="flex gap-2">
                         <Button size="sm" variant="outline" onClick={() => setEditor(b)}>
                           Edit
@@ -107,20 +135,12 @@ export default function Budgets() {
                         </Button>
                       </div>
                     </div>
-                    <div className="h-2 overflow-hidden rounded-full bg-muted">
-                      <div className={`h-full ${barColor}`} style={{ width: `${Math.min(percent, 100)}%` }} />
-                    </div>
-                    <p className="text-sm text-muted-foreground">
-                      {money(b.spent)} of {money(b.amount)} · {b.usagePercent}% used ·{' '}
-                      {Number(b.remaining) >= 0 ? `${money(b.remaining)} left` : `${money(-b.remaining)} over`}
-                    </p>
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
+                  </CardContent>
+                </Card>
+              )
+            })}
+        </div>
+      )}
     </div>
   )
 }
