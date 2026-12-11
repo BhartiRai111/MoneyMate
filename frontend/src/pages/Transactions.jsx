@@ -1,18 +1,19 @@
+import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import Spinner from '@/components/common/Spinner'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 import TransactionForm from '@/features/transactions/TransactionForm'
 import { categoryService } from '@/services/categoryService'
 import { tagService } from '@/services/tagService'
 import { transactionService } from '@/services/transactionService'
+import { categoryIcon } from '@/utils/categoryIcons'
 import { getErrorMessage } from '@/utils/errors'
 
 const PAGE_SIZE = 20
-const selectClass =
-  'flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 const emptyFilters = { type: '', categoryId: '', tagId: '', from: '', to: '', search: '' }
 
 const formatAmount = (t) =>
@@ -98,30 +99,30 @@ export default function Transactions() {
       <Card>
         <CardContent className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-            <select aria-label="Type" className={selectClass} value={filters.type} onChange={(e) => {
+            <Select aria-label="Type" value={filters.type} onChange={(e) => {
               setPage(0)
               setFilters((f) => ({ ...f, type: e.target.value, categoryId: '' }))
             }}>
               <option value="">All types</option>
-              <option value="EXPENSE">Expense</option>
-              <option value="INCOME">Income</option>
-            </select>
-            <select aria-label="Category" className={selectClass} value={filters.categoryId} onChange={setFilter('categoryId')}>
+              <option value="EXPENSE" icon={ArrowDownRight}>Expense</option>
+              <option value="INCOME" icon={ArrowUpRight}>Income</option>
+            </Select>
+            <Select aria-label="Category" value={filters.categoryId} onChange={setFilter('categoryId')}>
               <option value="">All categories</option>
               {visibleCategories.map((c) => (
-                <option key={c.id} value={c.id}>
+                <option key={c.id} value={c.id} icon={categoryIcon(c.name)}>
                   {c.name}
                 </option>
               ))}
-            </select>
-            <select aria-label="Tag" className={selectClass} value={filters.tagId} onChange={setFilter('tagId')}>
+            </Select>
+            <Select aria-label="Tag" value={filters.tagId} onChange={setFilter('tagId')}>
               <option value="">All tags</option>
               {tags.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name}
                 </option>
               ))}
-            </select>
+            </Select>
             <Input aria-label="From date" type="date" value={filters.from} onChange={setFilter('from')} />
             <Input aria-label="To date" type="date" value={filters.to} onChange={setFilter('to')} />
             <Input aria-label="Search" placeholder="Search description" value={filters.search} onChange={setFilter('search')} />

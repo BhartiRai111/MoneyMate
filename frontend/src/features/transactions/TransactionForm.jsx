@@ -1,18 +1,18 @@
+import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import Spinner from '@/components/common/Spinner'
 import FormField from '@/components/forms/FormField'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 import { useAuth } from '@/context/AuthContext'
 import { categoryService } from '@/services/categoryService'
 import { currencyService } from '@/services/currencyService'
 import { tagService } from '@/services/tagService'
 import { transactionService } from '@/services/transactionService'
+import { categoryIcon } from '@/utils/categoryIcons'
 import { getErrorMessage, getFieldErrors } from '@/utils/errors'
-
-const selectClass =
-  'flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
 const today = () => new Date().toLocaleDateString('en-CA') // yyyy-mm-dd in the user's local time
 
@@ -82,37 +82,37 @@ export default function TransactionForm({ transaction, onSaved, onCancel }) {
       {message && <Alert variant="destructive">{message}</Alert>}
 
       <FormField id="txType" label="Type" error={errors.type}>
-        <select id="txType" className={selectClass} value={form.type} onChange={changeType}>
-          <option value="EXPENSE">Expense</option>
-          <option value="INCOME">Income</option>
-        </select>
+        <Select id="txType" value={form.type} onChange={changeType}>
+          <option value="EXPENSE" icon={ArrowDownRight}>Expense</option>
+          <option value="INCOME" icon={ArrowUpRight}>Income</option>
+        </Select>
       </FormField>
       <FormField id="txCategory" label="Category" error={errors.categoryId}>
-        <select id="txCategory" className={selectClass} value={form.categoryId} onChange={set('categoryId')}>
+        <Select id="txCategory" value={form.categoryId} onChange={set('categoryId')}>
           <option value="">Select a category</option>
           {editing && !hasCurrent && form.type === transaction.type && (
-            <option value={transaction.category.id}>{transaction.category.name}</option>
+            <option value={transaction.category.id} icon={categoryIcon(transaction.category.name)}>{transaction.category.name}</option>
           )}
           {categories.map((c) => (
-            <option key={c.id} value={c.id}>
+            <option key={c.id} value={c.id} icon={categoryIcon(c.name)}>
               {c.name}
             </option>
           ))}
-        </select>
+        </Select>
       </FormField>
       <div className="grid grid-cols-2 gap-3">
         <FormField id="txAmount" label="Amount" error={errors.amount}>
           <Input id="txAmount" type="number" step="0.01" min="0" value={form.amount} onChange={set('amount')} aria-invalid={!!errors.amount} />
         </FormField>
         <FormField id="txCurrency" label="Currency" error={errors.currencyCode}>
-          <select id="txCurrency" className={selectClass} value={form.currencyCode} onChange={set('currencyCode')}>
+          <Select id="txCurrency" value={form.currencyCode} onChange={set('currencyCode')}>
             {currencies.length === 0 && <option value={form.currencyCode}>{form.currencyCode}</option>}
             {currencies.map((c) => (
               <option key={c.code} value={c.code}>
                 {c.code}
               </option>
             ))}
-          </select>
+          </Select>
         </FormField>
       </div>
       <FormField id="txDate" label="Date" error={errors.transactionDate}>

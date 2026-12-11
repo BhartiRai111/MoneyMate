@@ -4,12 +4,11 @@ import FormField from '@/components/forms/FormField'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 import { budgetService } from '@/services/budgetService'
 import { categoryService } from '@/services/categoryService'
+import { categoryIcon } from '@/utils/categoryIcons'
 import { getErrorMessage, getFieldErrors } from '@/utils/errors'
-
-const selectClass =
-  'flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
 /** Create (no `budget`) or change the amount of an existing budget. Category and month cannot be changed. */
 export default function BudgetForm({ budget, month, year, onSaved, onCancel }) {
@@ -52,14 +51,14 @@ export default function BudgetForm({ budget, month, year, onSaved, onCancel }) {
 
       {!editing && (
         <FormField id="budgetCategory" label="Category" hint="Leave empty for the overall monthly budget." error={errors.categoryId}>
-          <select id="budgetCategory" className={selectClass} value={form.categoryId} onChange={set('categoryId')}>
+          <Select id="budgetCategory" value={form.categoryId} onChange={set('categoryId')}>
             <option value="">Overall (all spending)</option>
             {categories.map((c) => (
-              <option key={c.id} value={c.id}>
+              <option key={c.id} value={c.id} icon={categoryIcon(c.name)}>
                 {c.name}
               </option>
             ))}
-          </select>
+          </Select>
         </FormField>
       )}
       <FormField id="budgetAmount" label="Monthly limit" error={errors.amount}>

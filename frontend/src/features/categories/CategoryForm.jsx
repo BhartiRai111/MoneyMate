@@ -1,14 +1,13 @@
+import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
 import { useState } from 'react'
 import Spinner from '@/components/common/Spinner'
 import FormField from '@/components/forms/FormField'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 import { categoryService } from '@/services/categoryService'
 import { getErrorMessage, getFieldErrors } from '@/utils/errors'
-
-const selectClass =
-  'flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
 /** Used for both create (no `category`) and edit. Type cannot be changed on an existing category. */
 export default function CategoryForm({ category, defaultType, onSaved, onCancel }) {
@@ -52,10 +51,10 @@ export default function CategoryForm({ category, defaultType, onSaved, onCancel 
         <Input id="categoryName" value={form.name} onChange={set('name')} maxLength={80} aria-invalid={!!errors.name} />
       </FormField>
       <FormField id="categoryType" label="Type" error={errors.type}>
-        <select id="categoryType" className={selectClass} value={form.type} onChange={set('type')} disabled={editing}>
-          <option value="EXPENSE">Expense</option>
-          <option value="INCOME">Income</option>
-        </select>
+        <Select id="categoryType" value={form.type} onChange={set('type')} disabled={editing}>
+          <option value="EXPENSE" icon={ArrowDownRight}>Expense</option>
+          <option value="INCOME" icon={ArrowUpRight}>Income</option>
+        </Select>
       </FormField>
       <FormField id="categoryColor" label="Colour" error={errors.color}>
         <Input id="categoryColor" type="color" value={form.color} onChange={set('color')} className="h-9 w-16 p-1" />

@@ -1,17 +1,17 @@
+import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import Spinner from '@/components/common/Spinner'
 import FormField from '@/components/forms/FormField'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 import { useAuth } from '@/context/AuthContext'
 import { categoryService } from '@/services/categoryService'
 import { currencyService } from '@/services/currencyService'
 import { recurringService } from '@/services/recurringService'
+import { categoryIcon } from '@/utils/categoryIcons'
 import { getErrorMessage, getFieldErrors } from '@/utils/errors'
-
-const selectClass =
-  'flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
 const today = () => new Date().toLocaleDateString('en-CA') // yyyy-mm-dd in the user's local time
 
@@ -86,41 +86,41 @@ export default function RecurringForm({ rule, onSaved, onCancel }) {
       {message && <Alert variant="destructive">{message}</Alert>}
 
       <FormField id="rcMode" label="What should happen" error={errors.mode}>
-        <select id="rcMode" className={selectClass} value={form.mode} onChange={set('mode')}>
+        <Select id="rcMode" value={form.mode} onChange={set('mode')}>
           <option value="AUTO_ADD">Add the transaction automatically</option>
           <option value="REMIND_ONLY">Only remind me (I add the amount)</option>
-        </select>
+        </Select>
       </FormField>
       <FormField id="rcType" label="Type" error={errors.type}>
-        <select id="rcType" className={selectClass} value={form.type} onChange={changeType}>
-          <option value="EXPENSE">Expense</option>
-          <option value="INCOME">Income</option>
-        </select>
+        <Select id="rcType" value={form.type} onChange={changeType}>
+          <option value="EXPENSE" icon={ArrowDownRight}>Expense</option>
+          <option value="INCOME" icon={ArrowUpRight}>Income</option>
+        </Select>
       </FormField>
       <FormField id="rcCategory" label="Category" error={errors.categoryId}>
-        <select id="rcCategory" className={selectClass} value={form.categoryId} onChange={set('categoryId')}>
+        <Select id="rcCategory" value={form.categoryId} onChange={set('categoryId')}>
           <option value="">Select a category</option>
-          {editing && !hasCurrent && form.type === rule.type && <option value={rule.category.id}>{rule.category.name}</option>}
+          {editing && !hasCurrent && form.type === rule.type && <option value={rule.category.id} icon={categoryIcon(rule.category.name)}>{rule.category.name}</option>}
           {categories.map((c) => (
-            <option key={c.id} value={c.id}>
+            <option key={c.id} value={c.id} icon={categoryIcon(c.name)}>
               {c.name}
             </option>
           ))}
-        </select>
+        </Select>
       </FormField>
       <div className="grid grid-cols-2 gap-3">
         <FormField id="rcAmount" label="Amount" hint={form.mode === 'REMIND_ONLY' ? 'Optional for bills that change.' : undefined} error={errors.amount}>
           <Input id="rcAmount" type="number" step="0.01" min="0" value={form.amount} onChange={set('amount')} aria-invalid={!!errors.amount} />
         </FormField>
         <FormField id="rcCurrency" label="Currency" error={errors.currencyCode}>
-          <select id="rcCurrency" className={selectClass} value={form.currencyCode} onChange={set('currencyCode')}>
+          <Select id="rcCurrency" value={form.currencyCode} onChange={set('currencyCode')}>
             {currencies.length === 0 && <option value={form.currencyCode}>{form.currencyCode}</option>}
             {currencies.map((c) => (
               <option key={c.code} value={c.code}>
                 {c.code}
               </option>
             ))}
-          </select>
+          </Select>
         </FormField>
       </div>
       <FormField id="rcDescription" label="Description" error={errors.description}>
@@ -128,12 +128,12 @@ export default function RecurringForm({ rule, onSaved, onCancel }) {
       </FormField>
       <div className="grid grid-cols-2 gap-3">
         <FormField id="rcFrequency" label="Repeats" error={errors.frequency}>
-          <select id="rcFrequency" className={selectClass} value={form.frequency} onChange={set('frequency')}>
+          <Select id="rcFrequency" value={form.frequency} onChange={set('frequency')}>
             <option value="DAILY">Daily</option>
             <option value="WEEKLY">Weekly</option>
             <option value="MONTHLY">Monthly</option>
             <option value="YEARLY">Yearly</option>
-          </select>
+          </Select>
         </FormField>
         <FormField id="rcInterval" label="Every" hint="1 = every period, 2 = every other" error={errors.intervalCount}>
           <Input id="rcInterval" type="number" min="1" max="12" value={form.intervalCount} onChange={set('intervalCount')} />

@@ -1,3 +1,4 @@
+import { Monitor, Moon, Sun } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import Spinner from '@/components/common/Spinner'
 import FormField from '@/components/forms/FormField'
@@ -5,13 +6,11 @@ import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 import { useAuth } from '@/context/AuthContext'
 import { currencyService } from '@/services/currencyService'
 import { userService } from '@/services/userService'
 import { getErrorMessage, getFieldErrors } from '@/utils/errors'
-
-const selectClass =
-  'flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
 export default function ProfileForm() {
   const { user, updateUser } = useAuth()
@@ -61,21 +60,21 @@ export default function ProfileForm() {
             <Input id="fullName" value={form.fullName} onChange={set('fullName')} aria-invalid={!!errors.fullName} />
           </FormField>
           <FormField id="baseCurrency" label="Base currency" hint="Dashboard and reports are shown in this currency." error={errors.baseCurrency}>
-            <select id="baseCurrency" className={selectClass} value={form.baseCurrency} onChange={set('baseCurrency')}>
+            <Select id="baseCurrency" value={form.baseCurrency} onChange={set('baseCurrency')}>
               {currencies.length === 0 && <option value={form.baseCurrency}>{form.baseCurrency}</option>}
               {currencies.map((c) => (
                 <option key={c.code} value={c.code}>
                   {c.code} – {c.name} ({c.symbol})
                 </option>
               ))}
-            </select>
+            </Select>
           </FormField>
           <FormField id="theme" label="Theme" error={errors.theme}>
-            <select id="theme" className={selectClass} value={form.theme} onChange={set('theme')}>
-              <option value="SYSTEM">System</option>
-              <option value="LIGHT">Light</option>
-              <option value="DARK">Dark</option>
-            </select>
+            <Select id="theme" value={form.theme} onChange={set('theme')}>
+              <option value="SYSTEM" icon={Monitor}>System</option>
+              <option value="LIGHT" icon={Sun}>Light</option>
+              <option value="DARK" icon={Moon}>Dark</option>
+            </Select>
           </FormField>
 
           <Button type="submit" disabled={saving}>
